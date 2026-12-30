@@ -54,24 +54,36 @@ public sealed class ChatStateStore(string root)
     }
     public static bool Valid(ChatState state) => state.Provider is 0 or 1 or 2 or 3 or 4 && state.CodexExecutable is not null && state.ClaudeExecutable is not null
         && state.Host is not null && state.Directory is not null && state.Transcript is not null
-        && state.MaxSubagents is >= 0 and <= 4;
-    public static ChatState UseBundledCodex(ChatState state, string bundled, string desktop)
+        && state.MaxSubagents is >= 0 and <= 4
+        && state.Messages?.All(line => line is { Role: not null, Text: not null }
+            && line.Images?.All(image => image is { Name: not null, Path: not null }) != false
+            && line.Steps?.All(step => step is not null) != false) != false;
+
+    private static string Tail(string text, int limit)
     {
-        if (!string.Equals(state.CodexExecutable, desktop, StringComparison.OrdinalIgnoreCase) &&
+        if (text.Length <= limit) return text;
+        int start = text.Length - limit;
+        if (start < text.Length && char.IsLowSurrogate(text[start])) start++;
+        return text[start..];
+    }
+    public static ChatState UseInstalledCodex(ChatState state, string installed, string previous)
+    {
+        if (!string.Equals(state.CodexExecutable, previous, StringComparison.OrdinalIgnoreCase) &&
             !string.Equals(state.CodexExecutable, "codex.exe", StringComparison.OrdinalIgnoreCase)) return state;
         string previousKey = "0|" + state.CodexExecutable + "|" + state.Host + "|" + state.Directory;
-        return state with { CodexExecutable = bundled, AdapterKey = state.AdapterKey == previousKey
-            ? "0|" + bundled + "|" + state.Host + "|" + state.Directory : state.AdapterKey };
+        return state with { CodexExecutable = installed, AdapterKey = state.AdapterKey == previousKey
+            ? "0|" + installed + "|" + state.Host + "|" + state.Directory : state.AdapterKey };
     }
     public void Save(ChatState state)
     {
         System.IO.Directory.CreateDirectory(root);
-        if (state.Transcript.Length > 500000) state = state with { Transcript = "[Earlier transcript omitted; CLI session retains its own history]\n" + state.Transcript[^500000..] };
+        const string omitted = "[Earlier transcript omitted; CLI session retains its own history]\n";
+        if (state.Transcript.Length > 500000) state = state with { Transcript = omitted + Tail(state.Transcript, 500000) };
         if (state.Messages is { } messages)
         {
             var recent = messages.TakeLast(200).Select(line => line with {
-                Text = line.Text.Length > 100000 ? line.Text[^100000..] : line.Text,
-                ReasoningSummary = line.ReasoningSummary is { Length: > 20000 } summary ? summary[^20000..] : line.ReasoningSummary,
+                Text = Tail(line.Text, 100000),
+                ReasoningSummary = line.ReasoningSummary is { Length: > 20000 } summary ? Tail(summary, 20000) : line.ReasoningSummary,
                 Steps = null
             }).ToList();
             // Measure every message once and drop the oldest until the whole state fits.
@@ -86,6 +98,16 @@ public sealed class ChatStateStore(string root)
         try
         {
             var bytes = JsonSerializer.SerializeToUtf8Bytes(state);
+            if (bytes.Length > MaximumBytes)
+            {
+                // The transcript duplicates the structured messages. Reserve the newest answer
+                // first, then allow up to six JSON bytes per remaining UTF-16 code unit.
+                int fixedBytes = JsonSerializer.SerializeToUtf8Bytes(state with { Transcript = omitted }).Length;
+                if (fixedBytes > MaximumBytes)
+                    throw new InvalidDataException("Chat metadata and latest message exceed the history size limit");
+                int limit = (int)((MaximumBytes - fixedBytes) / 6);
+                bytes = JsonSerializer.SerializeToUtf8Bytes(state with { Transcript = omitted + Tail(state.Transcript, limit) });
+            }
             using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None)) { stream.Write(bytes); stream.Flush(true); }
             File.Move(temp, path, true);
         }

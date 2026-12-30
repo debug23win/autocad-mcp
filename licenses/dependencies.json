@@ -97,6 +97,20 @@
     "source_repository": "https://github.com/dotnet/roslyn/tree/8edf7bcd4f1594c3d68a6a567469f41dbd33dd1b"
   },
   {
+    "id": "Microsoft.Data.Sqlite",
+    "version": "8.0.34",
+    "declared_license": "MIT",
+    "content_hash": "7TviBoCXMDlnqeNkEUBhoUBxN2vTmI4QOcFa0yqYtDReo6mwqei+e0eH89n2qUQREAsIb4/WnJmZuJ+Z0zDeqA==",
+    "notice_files": []
+  },
+  {
+    "id": "Microsoft.Data.Sqlite.Core",
+    "version": "8.0.34",
+    "declared_license": "MIT",
+    "content_hash": "sC1g49ruJYoinRYJjI71vNGvfB0OdY9s/88/VEichOEy905gIENN0gO+lc7q8/P7rZj8rQVwJgwrmFBpcVUQbw==",
+    "notice_files": []
+  },
+  {
     "id": "Microsoft.Extensions.AI.Abstractions",
     "version": "10.5.2",
     "declared_license": "MIT",
@@ -491,6 +505,34 @@
     ]
   },
   {
+    "id": "SQLitePCLRaw.bundle_e_sqlite3",
+    "version": "2.1.13",
+    "declared_license": "Apache-2.0",
+    "content_hash": "NlDixlC7uHmo+ojXRgkNvN0tQtVGpLDZ3x2OpgNj+G07VHh5cXSszFDrAiC4BpUiPwkcaeuQkMV9WQ123xVtmQ==",
+    "notice_files": []
+  },
+  {
+    "id": "SQLitePCLRaw.core",
+    "version": "2.1.13",
+    "declared_license": "Apache-2.0",
+    "content_hash": "2joofoinuHBFs0nMX3nKuXgxpXryRkCOdM2Ua6HBqQLLy6IW+5f28ZI+HAvMyF8vG7XfNz/lwfBfE6V4juru8Q==",
+    "notice_files": []
+  },
+  {
+    "id": "SQLitePCLRaw.lib.e_sqlite3",
+    "version": "2.1.13",
+    "declared_license": "Apache-2.0",
+    "content_hash": "D2UAuiGxFYBqeRXjjjGgvJ5UQifzn6wefmSqeKU7XcNGKLbJRP6X7kcPZ6opOBJGdCIlgbSxTvDpBbLvsN594A==",
+    "notice_files": []
+  },
+  {
+    "id": "SQLitePCLRaw.provider.e_sqlite3",
+    "version": "2.1.13",
+    "declared_license": "Apache-2.0",
+    "content_hash": "ZU60dSqoSNRe49KcQDUmOVgdRtjITOssVXFtiISs+zJXDI4D2Sndwpn2NOtzDQNPu0ZAvpoLPQ+GLKv6iEZn8Q==",
+    "notice_files": []
+  },
+  {
     "id": "System.Collections.Immutable",
     "version": "9.0.0",
     "declared_license": "MIT",
@@ -536,6 +578,16 @@
     "content_hash": "LTxXYYKmRhPKWveYmfzuRTUnzsfY7CN+WOq6aTRgYE9vJ8BUvIWPCaSx4HxqBwXViTPSjR9cHDOVuVPuZGRR/Q==",
     "notice_files": [
       "licenses/dependencies/System.IO.Pipelines-10.0.7-THIRD-PARTY-NOTICES.TXT"
+    ]
+  },
+  {
+    "id": "System.Memory",
+    "version": "4.5.3",
+    "declared_license": null,
+    "content_hash": "3oDzvc/zzetpTKWMShs1AADwZjQ/36HnsufHRPcOjyRAAMLDlu2iD33MBI2opxnezcVUtXyqDXXjoFMOU9c7SA==",
+    "notice_files": [
+      "licenses/dependencies/System.Memory-4.5.3-LICENSE.TXT",
+      "licenses/dependencies/System.Memory-4.5.3-THIRD-PARTY-NOTICES.TXT"
     ]
   },
   {

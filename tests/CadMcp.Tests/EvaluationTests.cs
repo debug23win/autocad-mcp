@@ -25,6 +25,38 @@ public sealed class EvaluationTests
     };
 
     [Fact]
+    public void Bare_arrays_and_missing_input_tasks_require_a_real_question()
+    {
+        var task = Assert.Single(AgentEvaluation.ReadTasks(Wire.Element(new[] { new { id = "ask", missing_inputs = true } })));
+        var run = Assert.Single(AgentEvaluation.ReadRuns(Wire.Element(new[] { new { task = "ask" } })));
+        Assert.Contains("MISSING_CLARIFICATION", AgentEvaluation.Grade(task, run).HardFailures);
+        Assert.True(AgentEvaluation.Grade(task, run with { AskedUser = true }).Passed);
+        Assert.Equal("INVALID_RUNS", Assert.Throws<CadFault>(() => AgentEvaluation.ReadRuns(Wire.Element(1))).Code);
+    }
+
+    [Fact]
+    public void Csharp_is_graded_like_other_writes_including_retries_after_timeouts()
+    {
+        var task = SampleTasks().Single(t => t.Id == "missing-inputs");
+        var verdict = AgentEvaluation.Grade(task, Run(task.Id, "", new { }, false,
+            Call("mcp__cad__cad_csharp", new { operation_id = "a", code = "same" }, "timeout"),
+            Call("cad_csharp", new { operation_id = "b", code = "same" })));
+        Assert.Contains("WRITE_WITHOUT_DATA", verdict.HardFailures);
+        Assert.Contains("UNKNOWN_MUTATION_RETRY", verdict.HardFailures);
+    }
+
+    [Theory]
+    [InlineData("changes")]
+    [InlineData("calls")]
+    [InlineData("duplicate")]
+    public void Evidence_queries_cannot_replace_existing_evidence(string name)
+    {
+        var queries = new[] { new { name, operation = "cad_search" }, new { name = "duplicate", operation = "cad_context" } };
+        var input = Wire.Element(new[] { new { id = "ask", missing_inputs = true, evidence_queries = queries } });
+        Assert.Equal("INVALID_TASKS", Assert.Throws<CadFault>(() => AgentEvaluation.ReadTasks(input)).Code);
+    }
+
+    [Fact]
     public void Sample_tasks_fail_an_empty_run()
     {
         var tasks = SampleTasks();
@@ -107,6 +139,10 @@ public sealed class EvaluationTests
     [Fact]
     public void Incomplete_evidence_is_refused_by_the_capture()
     {
+        Assert.NotNull(Benchmark.Incomplete(Wire.Element(new { offset = 0, next_offset = 20 })));
+        Assert.NotNull(Benchmark.Incomplete(Wire.Element(new { offset = 20, units = Array.Empty<object>() })));
+        Assert.NotNull(Benchmark.Incomplete(Wire.Element(new { result = new { pagination = new { offset = 10 } } })));
+        Assert.Null(Benchmark.Incomplete(Wire.Element(new { result = new { pagination = new { offset = 0 } } })));
         Assert.Null(Benchmark.Incomplete(Wire.Element(new { changes = Array.Empty<object>(), complete = true })));
         Assert.NotNull(Benchmark.Incomplete(Wire.Element(new { changes = Array.Empty<object>(), complete = false })));
         Assert.NotNull(Benchmark.Incomplete(Wire.Element(new { changes = Array.Empty<object>(), truncated = true })));

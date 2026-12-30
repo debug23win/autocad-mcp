@@ -24,7 +24,7 @@ public sealed class SubscriptionReplayTests
             !tool.GetProperty("annotations").GetProperty("readOnlyHint").GetBoolean() &&
             tool.GetProperty("name").GetString() is not ("cad_focus" or "cad_cancel"))
             .OrderBy(tool => tool.GetProperty("name").GetString(), StringComparer.Ordinal).ToArray();
-        Assert.Equal(new[] { "cad_csharp", "cad_edit", "cad_export", "cad_lisp", "cad_publish" },
+        Assert.Equal(new[] { "cad_csharp", "cad_db_snapshot", "cad_db_sync", "cad_dxf_write", "cad_edit", "cad_export", "cad_job", "cad_knowledge_save", "cad_lisp", "cad_publish", "cad_recipe_save" },
             mutations.Select(tool => tool.GetProperty("name").GetString()));
 
         foreach (var tool in mutations)

@@ -12,7 +12,9 @@ public sealed class ResultArchive(string directory)
         Directory.CreateDirectory(directory);
         var bytes = JsonSerializer.SerializeToUtf8Bytes(new Stored(session, document, revision, Wire.Element(value)), Wire.Json);
         if (bytes.Length > 16 * 1024 * 1024) throw new CadFault("RESULT_TOO_LARGE", "Result exceeds 16 MiB; use narrower search or entity pages");
-        var files = Directory.GetFiles(directory, "*.json").Select(p => new FileInfo(p)).OrderBy(f => f.LastWriteTimeUtc).ToList();
+        var files = Directory.EnumerateFiles(directory, "*.json")
+            .Where(path => Guid.TryParseExact(Path.GetFileNameWithoutExtension(path), "N", out _))
+            .Select(p => new FileInfo(p)).OrderBy(f => f.LastWriteTimeUtc).ToList();
         long size = files.Sum(f => f.Length); int count = files.Count;
         foreach (var file in files)
         {
@@ -30,8 +32,20 @@ public sealed class ResultArchive(string directory)
         int requestedLimit = limit;
         limit = Math.Min(limit, MaximumPageCharacters);
         var path = Path.Combine(directory, id + ".json");
-        if (!File.Exists(path)) throw new CadFault("ARCHIVE_NOT_FOUND", "Read the drawing again; archived result expired");
-        var stored = JsonSerializer.Deserialize<Stored>(File.ReadAllText(path), Wire.Json)!;
+        Stored? stored;
+        try
+        {
+            using var stream = File.OpenRead(path);
+            stored = JsonSerializer.Deserialize<Stored>(stream, Wire.Json);
+        }
+        catch (IOException e) when (e is FileNotFoundException or DirectoryNotFoundException)
+        {
+            throw new CadFault("ARCHIVE_NOT_FOUND", "Read the drawing again; archived result expired");
+        }
+        catch (JsonException) { throw Corrupt(); }
+        if (stored?.Session is null || stored.Document is null || stored.Value.ValueKind == JsonValueKind.Undefined)
+            throw Corrupt();
+        static CadFault Corrupt() => new("ARCHIVE_CORRUPT", "Archived result is incomplete or invalid; read the drawing again");
         if (stored.Session != session || stored.Document != document) throw new CadFault("DOCUMENT_MISMATCH", "Archived result belongs to another session or drawing");
         var json = stored.Value.GetRawText();
         if (offset > json.Length) throw new CadFault("INVALID_PAGE", "Offset exceeds archived result length");

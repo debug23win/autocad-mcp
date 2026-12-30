@@ -22,6 +22,7 @@ public sealed class BenchmarkMcpSession : IAsyncDisposable
         info.ArgumentList.Add("--broker-pipe"); info.ArgumentList.Add(brokerPipe);
         foreach (string name in new[] { "CAD_MCP_SESSION_ID", "CAD_MCP_DOCUMENT_ID", "CAD_MCP_READ_ONLY", "CAD_MCP_PRIMARY_THREAD_FILE" }) info.Environment.Remove(name);
         info.Environment["CAD_MCP_OWNER_ID"] = "benchmark-" + runId;
+        info.Environment["CAD_MCP_WORKFLOW_DIR"] = Wire.DataDirectory("benchmarks", runId, "local");
         var session = new BenchmarkMcpSession(Process.Start(info) ?? throw new IOException("Cannot start benchmark MCP host"));
         try
         {

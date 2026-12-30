@@ -229,6 +229,91 @@ Autodesk.Civil.DatabaseServices.Alignment|P String StyleName {get;set;}
 Autodesk.Civil.DatabaseServices.Alignment|P SuperelevationCriticalStationCollection SuperelevationCriticalStations {get;}
 Autodesk.Civil.DatabaseServices.Alignment|P SuperelevationCurveCollection SuperelevationCurves {get;}
 Autodesk.Civil.DatabaseServices.Alignment|P SuperelevationType SuperelevationType {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|M Boolean IsFeatureLineBased()
+Autodesk.Civil.DatabaseServices.BaseBaseline|M Double[] SortedStations()
+Autodesk.Civil.DatabaseServices.BaseBaseline|M Point3d StationOffsetElevationToXYZ(Point3d)
+Autodesk.Civil.DatabaseServices.BaseBaseline|M Vector3d GetDirectionAtStation(Double)
+Autodesk.Civil.DatabaseServices.BaseBaseline|M Void SetAlignmentAndProfile(ObjectId,ObjectId)
+Autodesk.Civil.DatabaseServices.BaseBaseline|P CorridorBaselineType BaselineType {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P Double EndStation {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P Double StartStation {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P Guid baselineGUID {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P ObjectId AlignmentId {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P ObjectId CorridorId {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P ObjectId FeatureLineId {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P ObjectId ProfileId {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P Vector3d DirectionAtStation[Double station] {get;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|M BaselineRegion Split(Double)
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Boolean RemoveOverriddenStation(Double)
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Double[] AdditionalStations()
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Double[] SortedStations()
+Autodesk.Civil.DatabaseServices.BaselineRegion|M ObjectIdCollection ExportSolids(ExportCorridorSolidsParams,Database)
+Autodesk.Civil.DatabaseServices.BaselineRegion|M ObjectIdCollection ExportSolids(ExportCorridorSolidsParams,Double,Double,Database)
+Autodesk.Civil.DatabaseServices.BaselineRegion|M OverriddenStationInfo[] GetOverriddenStations()
+Autodesk.Civil.DatabaseServices.BaselineRegion|M SubassemblyTargetInfoCollection GetTargets()
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Void AddStation(Double,String)
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Void ClearAdditionalStations()
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Void DeleteStation(Double)
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Void Match(BaselineRegion,RegionMatchType)
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Void Merge(BaselineRegion,BaselineRegion)
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Void SetTargets(SubassemblyTargetInfoCollection)
+Autodesk.Civil.DatabaseServices.BaselineRegion|P AppliedAssemblyCollection AppliedAssemblies {get;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P AppliedAssemblySetting AppliedAssemblySetting {get;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P Boolean IsProcessed {get;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P Boolean NeedsProcessing {get;set;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P Double EndStation {get;set;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P Double StartStation {get;set;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P Guid RegionGUID {get;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P ObjectId AssemblyId {get;set;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P ObjectId CorridorId {get;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P OffsetBaselineCollection OffsetBaselines {get;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P String Name {get;set;}
+Autodesk.Civil.DatabaseServices.Baseline|M AppliedAssembly GetAppliedAssemblyAtIndex(Int32)
+Autodesk.Civil.DatabaseServices.Baseline|M AppliedAssembly GetAppliedAssemblyAtStation(Double)
+Autodesk.Civil.DatabaseServices.Baseline|M Boolean IsFeatureLineBased()
+Autodesk.Civil.DatabaseServices.Baseline|M Double[] SortedStations()
+Autodesk.Civil.DatabaseServices.Baseline|M Int32 ImportTransitions(String)
+Autodesk.Civil.DatabaseServices.Baseline|M List<CorridorTransitionSet> getTransitions()
+Autodesk.Civil.DatabaseServices.Baseline|M ObjectIdCollection ExportSolids(ExportCorridorSolidsParams,Database)
+Autodesk.Civil.DatabaseServices.Baseline|M SubassemblyTargetInfoCollection GetTargets()
+Autodesk.Civil.DatabaseServices.Baseline|M Void ExportTransitions(String)
+Autodesk.Civil.DatabaseServices.Baseline|M Void SetFeatureLine(ObjectId)
+Autodesk.Civil.DatabaseServices.Baseline|M Void SetTargets(SubassemblyTargetInfoCollection)
+Autodesk.Civil.DatabaseServices.Baseline|M Void SetTransitions(IEnumerable<CorridorTransitionSet>)
+Autodesk.Civil.DatabaseServices.Baseline|M Void UpdateStation(Double)
+Autodesk.Civil.DatabaseServices.Baseline|P AppliedAssembly AppliedAssembly[Double station] {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P AppliedAssembly AppliedAssembly[Int32 index] {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P BaselineFeatureLines MainBaselineFeatureLines {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P BaselineFeatureLinesCollection OffsetBaselineFeatureLinesCol {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P BaselineRegionCollection BaselineRegions {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P Boolean IsProcessed {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P Boolean NeedsProcessing {get;set;}
+Autodesk.Civil.DatabaseServices.Baseline|P CorridorBaselineType BaselineType {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P Guid baselineGUID {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P ObjectId AlignmentId {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P ObjectId ProfileId {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P String Name {get;set;}
+Autodesk.Civil.DatabaseServices.Corridor|M ObjectId ExportFeatureLinesAsCogoPoints(String,CorridorPointCodeSelector)
+Autodesk.Civil.DatabaseServices.Corridor|M ObjectId ExportFeatureLinesAsCogoPoints(String,CorridorPointCodeSelector,ValueType)
+Autodesk.Civil.DatabaseServices.Corridor|M ObjectIdCollection ExportSolids(ExportCorridorSolidsParams,Database)
+Autodesk.Civil.DatabaseServices.Corridor|M String[] GetLinkCodes()
+Autodesk.Civil.DatabaseServices.Corridor|M String[] GetPointCodes()
+Autodesk.Civil.DatabaseServices.Corridor|M String[] GetShapeCodes()
+Autodesk.Civil.DatabaseServices.Corridor|M SubassemblyTargetInfoCollection GetTargets()
+Autodesk.Civil.DatabaseServices.Corridor|M Void Rebuild()
+Autodesk.Civil.DatabaseServices.Corridor|M Void SetTargets(SubassemblyTargetInfoCollection)
+Autodesk.Civil.DatabaseServices.Corridor|P BaselineCollection Baselines {get;}
+Autodesk.Civil.DatabaseServices.Corridor|P Boolean IsOutOfDate {get;}
+Autodesk.Civil.DatabaseServices.Corridor|P Boolean RebuildAutomatic {get;set;}
+Autodesk.Civil.DatabaseServices.Corridor|P CorridorRegionLockType RegionLockMode {get;set;}
+Autodesk.Civil.DatabaseServices.Corridor|P CorridorSlopePatternCollection SlopePatterns {get;}
+Autodesk.Civil.DatabaseServices.Corridor|P CorridorSurfaceCollection CorridorSurfaces {get;}
+Autodesk.Civil.DatabaseServices.Corridor|P Double MaximumTriangleSideLength {get;set;}
+Autodesk.Civil.DatabaseServices.Corridor|P FeatureLineCodeInfoCollection FeatureLineCodeInfos {get;}
+Autodesk.Civil.DatabaseServices.Corridor|P ObjectId CodeSetStyleId {get;set;}
+Autodesk.Civil.DatabaseServices.Corridor|P ObjectId StyleId {get;set;}
+Autodesk.Civil.DatabaseServices.Corridor|P String CodeSetStyleName {get;set;}
+Autodesk.Civil.DatabaseServices.Corridor|P String StyleName {get;set;}
 Autodesk.Civil.DatabaseServices.Entity|M DataShortcutKey GetReferenceInfo()
 Autodesk.Civil.DatabaseServices.Entity|M UInt64 ComputeFingerPrint()
 Autodesk.Civil.DatabaseServices.Entity|P Boolean IsReferenceObject {get;}
@@ -459,6 +544,116 @@ Autodesk.Civil.DatabaseServices.Profile|P ProfileUpdateType UpdateMode {get;set;
 Autodesk.Civil.DatabaseServices.Profile|P String DataSourceName {get;}
 Autodesk.Civil.DatabaseServices.Profile|P String DesignCheckSetName {get;set;}
 Autodesk.Civil.DatabaseServices.Profile|P String StyleName {get;set;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double CutArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double FactoredCutArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double FactoredFillArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double FactoredUsableArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double FillArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double MomentOfCutArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double MomentOfFactoredCutArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double MomentOfFactoredFillArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double MomentOfFactoredUsableArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double MomentOfFillArea {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M Boolean Remove(Guid)
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M Boolean Remove(QTOMaterialList)
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M Boolean Remove(String)
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M Boolean Validate(MaterialVolumeCalculationMethodType)
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M IEnumerator GetObjectEnumerator()
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M IEnumerator<QTOMaterialList> GetEnumerator()
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M QTOMaterialList Add(String)
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M QTOMaterialList ImportCriteria(QTOCriteriaNameMapping)
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M Void Fix(MaterialVolumeCalculationMethodType)
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M Void RemoveAt(Int32)
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|P Int32 Count {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|P MaterialVolumeCalculationMethodType VolumeCalculationMethodType {get;set;}
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|P QTOMaterialList Item[Guid guid] {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|P QTOMaterialList Item[Int32 index] {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|P QTOMaterialList Item[String name] {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|M Boolean Remove(Guid)
+Autodesk.Civil.DatabaseServices.QTOMaterialList|M Boolean Remove(QTOMaterial)
+Autodesk.Civil.DatabaseServices.QTOMaterialList|M Boolean Remove(String)
+Autodesk.Civil.DatabaseServices.QTOMaterialList|M IEnumerator GetObjectEnumerator()
+Autodesk.Civil.DatabaseServices.QTOMaterialList|M IEnumerator<QTOMaterial> GetEnumerator()
+Autodesk.Civil.DatabaseServices.QTOMaterialList|M QTOMaterial Add(String)
+Autodesk.Civil.DatabaseServices.QTOMaterialList|M Void Dispose()
+Autodesk.Civil.DatabaseServices.QTOMaterialList|M Void RemoveAt(Int32)
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P Boolean IsCurveCorrectionEnabled {get;set;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P Double CurveCorrectionTolerance {get;set;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P Guid Guid {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P Int32 Count {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P ObjectId SampleLineGroupId {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P QTOMaterial Item[Guid guid] {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P QTOMaterial Item[Int32 index] {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P QTOMaterial Item[String name] {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P QTOMaterialListGapCollection MaterialListGaps {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P String Name {get;set;}
+Autodesk.Civil.DatabaseServices.QTOSectionalResult|P Double Station {get;}
+Autodesk.Civil.DatabaseServices.QTOSectionalResult|P ObjectId SampleLineId {get;}
+Autodesk.Civil.DatabaseServices.QTOSectionalResult|P QTOAreaResult AreaResult {get;}
+Autodesk.Civil.DatabaseServices.QTOSectionalResult|P QTOVolumeResult VolumeResult {get;}
+Autodesk.Civil.DatabaseServices.QTOSectionalResult|P String SampleLineName {get;}
+Autodesk.Civil.DatabaseServices.QTOVolumeResult|P Double CumulativeCutVolume {get;}
+Autodesk.Civil.DatabaseServices.QTOVolumeResult|P Double CumulativeFillVolume {get;}
+Autodesk.Civil.DatabaseServices.QTOVolumeResult|P Double CumulativeUsableVolume {get;}
+Autodesk.Civil.DatabaseServices.QTOVolumeResult|P Double IncrementalCutVolume {get;}
+Autodesk.Civil.DatabaseServices.QTOVolumeResult|P Double IncrementalFillVolume {get;}
+Autodesk.Civil.DatabaseServices.QTOVolumeResult|P Double IncrementalUsableVolume {get;}
+Autodesk.Civil.DatabaseServices.QuantityTakeoffResult|M QTOSectionalResult GetResult(Double)
+Autodesk.Civil.DatabaseServices.QuantityTakeoffResult|M QTOSectionalResult GetResult(Double,Double)
+Autodesk.Civil.DatabaseServices.QuantityTakeoffResult|M QTOSectionalResult GetResult(ObjectId)
+Autodesk.Civil.DatabaseServices.QuantityTakeoffResult|M QTOSectionalResult GetResult(String)
+Autodesk.Civil.DatabaseServices.QuantityTakeoffResult|M QTOSectionalResult[] GetResultsAlongSampleLines()
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M Guid GetMappingGuid(String)
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M Guid GetMaterialGuid(Guid,String)
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M MaterialSectionSourceCollection GetMaterialSectionSources()
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M ObjectIdCollection GetAvailableSampleLineLabelGroupIds()
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M ObjectIdCollection GetMassHaulViewIds()
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M ObjectIdCollection GetSampleLineIds()
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M ObjectIdCollection GetSampleLineIds(Double,Double)
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M QuantityTakeoffResult GetTotalVolumeResultDataForMaterialList(Guid)
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M SectionSourceCollection GetSectionSources()
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M String[] GetMaterialNamesInMapping(Guid)
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M String[] GetQTOMappingNames()
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M static ObjectId Create(String,ObjectId)
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M static Void ReportQuantities(ObjectId,String,String,String)
+Autodesk.Civil.DatabaseServices.SampleLineGroup|P ObjectId DefaultSamplineLabelStyleId {get;set;}
+Autodesk.Civil.DatabaseServices.SampleLineGroup|P ObjectId DefaultSamplineStyleId {get;set;}
+Autodesk.Civil.DatabaseServices.SampleLineGroup|P ObjectId ParentAlignmentId {get;}
+Autodesk.Civil.DatabaseServices.SampleLineGroup|P QTOMaterialListCollection MaterialLists {get;}
+Autodesk.Civil.DatabaseServices.SampleLineGroup|P SectionViewGroup IndividualSectionViewGroup {get;}
+Autodesk.Civil.DatabaseServices.SampleLineGroup|P SectionViewGroupCollection SectionViewGroups {get;}
+Autodesk.Civil.DatabaseServices.SampleLine|M ObjectId GetMaterialSectionId(Guid,Guid)
+Autodesk.Civil.DatabaseServices.SampleLine|M ObjectId GetSectionId(ObjectId)
+Autodesk.Civil.DatabaseServices.SampleLine|M ObjectIdCollection GetSectionIds()
+Autodesk.Civil.DatabaseServices.SampleLine|M ObjectIdCollection GetSectionViewIds()
+Autodesk.Civil.DatabaseServices.SampleLine|M static ObjectId Create(String,ObjectId,Double)
+Autodesk.Civil.DatabaseServices.SampleLine|M static ObjectId Create(String,ObjectId,Point2dCollection)
+Autodesk.Civil.DatabaseServices.SampleLine|P Boolean LockToStation {get;set;}
+Autodesk.Civil.DatabaseServices.SampleLine|P Double Station {get;set;}
+Autodesk.Civil.DatabaseServices.SampleLine|P Int32 Number {get;}
+Autodesk.Civil.DatabaseServices.SampleLine|P ObjectId GroupId {get;}
+Autodesk.Civil.DatabaseServices.SampleLine|P ObjectId StyleId {get;set;}
+Autodesk.Civil.DatabaseServices.SampleLine|P SampleLineVertexCollection Vertices {get;}
+Autodesk.Civil.DatabaseServices.SampleLine|P String StyleName {get;set;}
+Autodesk.Civil.DatabaseServices.SectionPoint|P Int32 SegmentTo {get;}
+Autodesk.Civil.DatabaseServices.SectionPoint|P Point3d Location {get;}
+Autodesk.Civil.DatabaseServices.Section|P Double LeftOffset {get;}
+Autodesk.Civil.DatabaseServices.Section|P Double LeftSwathWidth {get;set;}
+Autodesk.Civil.DatabaseServices.Section|P Double MaximumElevation {get;}
+Autodesk.Civil.DatabaseServices.Section|P Double MinmumElevation {get;}
+Autodesk.Civil.DatabaseServices.Section|P Double RightOffset {get;}
+Autodesk.Civil.DatabaseServices.Section|P Double RightSwathWidth {get;set;}
+Autodesk.Civil.DatabaseServices.Section|P Double Station {get;}
+Autodesk.Civil.DatabaseServices.Section|P ObjectId CorridorSurfaceId {get;}
+Autodesk.Civil.DatabaseServices.Section|P ObjectId ParentId {get;}
+Autodesk.Civil.DatabaseServices.Section|P ObjectId SampleLineId {get;}
+Autodesk.Civil.DatabaseServices.Section|P ObjectId SourceId {get;}
+Autodesk.Civil.DatabaseServices.Section|P ObjectId StyleId {get;set;}
+Autodesk.Civil.DatabaseServices.Section|P SectionPointCollection SectionPoints {get;}
+Autodesk.Civil.DatabaseServices.Section|P SectionSourceType SourceType {get;}
+Autodesk.Civil.DatabaseServices.Section|P SectionUpdateType UpdateMode {get;set;}
+Autodesk.Civil.DatabaseServices.Section|P String SourceName {get;}
+Autodesk.Civil.DatabaseServices.Section|P String StyleName {get;set;}
 Autodesk.Civil.DatabaseServices.Structure|M Boolean IsConnectedPipeFlowingIn(Int32)
 Autodesk.Civil.DatabaseServices.Structure|M Boolean IsConnectedPipeFlowingOut(Int32)
 Autodesk.Civil.DatabaseServices.Structure|M Boolean IsPointInsideStructureRegion(Point3d)
@@ -934,6 +1129,93 @@ Autodesk.Civil.DatabaseServices.Alignment|P String StyleName {get;set;}
 Autodesk.Civil.DatabaseServices.Alignment|P SuperelevationCriticalStationCollection SuperelevationCriticalStations {get;}
 Autodesk.Civil.DatabaseServices.Alignment|P SuperelevationCurveCollection SuperelevationCurves {get;}
 Autodesk.Civil.DatabaseServices.Alignment|P SuperelevationType SuperelevationType {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|M Boolean IsFeatureLineBased()
+Autodesk.Civil.DatabaseServices.BaseBaseline|M Double[] SortedStations()
+Autodesk.Civil.DatabaseServices.BaseBaseline|M Point3d StationOffsetElevationToXYZ(Point3d)
+Autodesk.Civil.DatabaseServices.BaseBaseline|M Vector3d GetDirectionAtStation(Double)
+Autodesk.Civil.DatabaseServices.BaseBaseline|M Void SetAlignmentAndProfile(ObjectId,ObjectId)
+Autodesk.Civil.DatabaseServices.BaseBaseline|P CorridorBaselineType BaselineType {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P Double EndStation {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P Double StartStation {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P Guid BaselineGuid {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P Guid baselineGUID {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P ObjectId AlignmentId {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P ObjectId CorridorId {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P ObjectId FeatureLineId {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P ObjectId ProfileId {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P Vector3d DirectionAtStation[Double station] {get;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|M BaselineRegion Split(Double)
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Boolean RemoveOverriddenStation(Double)
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Double[] AdditionalStations()
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Double[] SortedStations()
+Autodesk.Civil.DatabaseServices.BaselineRegion|M ObjectIdCollection ExportSolids(ExportCorridorSolidsParams,Database)
+Autodesk.Civil.DatabaseServices.BaselineRegion|M ObjectIdCollection ExportSolids(ExportCorridorSolidsParams,Double,Double,Database)
+Autodesk.Civil.DatabaseServices.BaselineRegion|M OverriddenStationInfo[] GetOverriddenStations()
+Autodesk.Civil.DatabaseServices.BaselineRegion|M SubassemblyTargetInfoCollection GetTargets()
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Void AddStation(Double,String)
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Void ClearAdditionalStations()
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Void DeleteStation(Double)
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Void Match(BaselineRegion,RegionMatchType)
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Void Merge(BaselineRegion,BaselineRegion)
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Void SetTargets(SubassemblyTargetInfoCollection)
+Autodesk.Civil.DatabaseServices.BaselineRegion|P AppliedAssemblyCollection AppliedAssemblies {get;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P AppliedAssemblySetting AppliedAssemblySetting {get;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P Boolean IsProcessed {get;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P Boolean NeedsProcessing {get;set;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P Double EndStation {get;set;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P Double StartStation {get;set;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P Guid RegionGUID {get;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P ObjectId AssemblyId {get;set;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P ObjectId CorridorId {get;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P OffsetBaselineCollection OffsetBaselines {get;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P String Name {get;set;}
+Autodesk.Civil.DatabaseServices.Baseline|M AppliedAssembly GetAppliedAssemblyAtIndex(Int32)
+Autodesk.Civil.DatabaseServices.Baseline|M AppliedAssembly GetAppliedAssemblyAtStation(Double)
+Autodesk.Civil.DatabaseServices.Baseline|M Boolean IsFeatureLineBased()
+Autodesk.Civil.DatabaseServices.Baseline|M Double[] SortedStations()
+Autodesk.Civil.DatabaseServices.Baseline|M Int32 ImportTransitions(String)
+Autodesk.Civil.DatabaseServices.Baseline|M List<CorridorTransitionSet> getTransitions()
+Autodesk.Civil.DatabaseServices.Baseline|M ObjectIdCollection ExportSolids(ExportCorridorSolidsParams,Database)
+Autodesk.Civil.DatabaseServices.Baseline|M SubassemblyTargetInfoCollection GetTargets()
+Autodesk.Civil.DatabaseServices.Baseline|M Void ExportTransitions(String)
+Autodesk.Civil.DatabaseServices.Baseline|M Void SetFeatureLine(ObjectId)
+Autodesk.Civil.DatabaseServices.Baseline|M Void SetTargets(SubassemblyTargetInfoCollection)
+Autodesk.Civil.DatabaseServices.Baseline|M Void SetTransitions(IEnumerable<CorridorTransitionSet>)
+Autodesk.Civil.DatabaseServices.Baseline|M Void UpdateStation(Double)
+Autodesk.Civil.DatabaseServices.Baseline|P AppliedAssembly AppliedAssembly[Double station] {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P AppliedAssembly AppliedAssembly[Int32 index] {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P BaselineFeatureLines MainBaselineFeatureLines {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P BaselineFeatureLinesCollection OffsetBaselineFeatureLinesCol {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P BaselineRegionCollection BaselineRegions {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P Boolean IsProcessed {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P Boolean NeedsProcessing {get;set;}
+Autodesk.Civil.DatabaseServices.Baseline|P CorridorBaselineType BaselineType {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P Guid BaselineGuid {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P Guid baselineGUID {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P ObjectId AlignmentId {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P ObjectId ProfileId {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P String Name {get;set;}
+Autodesk.Civil.DatabaseServices.Corridor|M ObjectId ExportFeatureLinesAsCogoPoints(String,CorridorPointCodeSelector)
+Autodesk.Civil.DatabaseServices.Corridor|M ObjectId ExportFeatureLinesAsCogoPoints(String,CorridorPointCodeSelector,ValueType)
+Autodesk.Civil.DatabaseServices.Corridor|M ObjectIdCollection ExportSolids(ExportCorridorSolidsParams,Database)
+Autodesk.Civil.DatabaseServices.Corridor|M String[] GetLinkCodes()
+Autodesk.Civil.DatabaseServices.Corridor|M String[] GetPointCodes()
+Autodesk.Civil.DatabaseServices.Corridor|M String[] GetShapeCodes()
+Autodesk.Civil.DatabaseServices.Corridor|M SubassemblyTargetInfoCollection GetTargets()
+Autodesk.Civil.DatabaseServices.Corridor|M Void Rebuild()
+Autodesk.Civil.DatabaseServices.Corridor|M Void SetTargets(SubassemblyTargetInfoCollection)
+Autodesk.Civil.DatabaseServices.Corridor|P BaselineCollection Baselines {get;}
+Autodesk.Civil.DatabaseServices.Corridor|P Boolean IsOutOfDate {get;}
+Autodesk.Civil.DatabaseServices.Corridor|P Boolean RebuildAutomatic {get;set;}
+Autodesk.Civil.DatabaseServices.Corridor|P CorridorRegionLockType RegionLockMode {get;set;}
+Autodesk.Civil.DatabaseServices.Corridor|P CorridorSlopePatternCollection SlopePatterns {get;}
+Autodesk.Civil.DatabaseServices.Corridor|P CorridorSurfaceCollection CorridorSurfaces {get;}
+Autodesk.Civil.DatabaseServices.Corridor|P Double MaximumTriangleSideLength {get;set;}
+Autodesk.Civil.DatabaseServices.Corridor|P FeatureLineCodeInfoCollection FeatureLineCodeInfos {get;}
+Autodesk.Civil.DatabaseServices.Corridor|P ObjectId CodeSetStyleId {get;set;}
+Autodesk.Civil.DatabaseServices.Corridor|P ObjectId StyleId {get;set;}
+Autodesk.Civil.DatabaseServices.Corridor|P String CodeSetStyleName {get;set;}
+Autodesk.Civil.DatabaseServices.Corridor|P String StyleName {get;set;}
 Autodesk.Civil.DatabaseServices.Entity|M DataShortcutKey GetReferenceInfo()
 Autodesk.Civil.DatabaseServices.Entity|M UInt64 ComputeFingerPrint()
 Autodesk.Civil.DatabaseServices.Entity|P Boolean IsCWSReferenceObject {get;}
@@ -1172,6 +1454,116 @@ Autodesk.Civil.DatabaseServices.Profile|P ProfileUpdateType UpdateMode {get;set;
 Autodesk.Civil.DatabaseServices.Profile|P String DataSourceName {get;}
 Autodesk.Civil.DatabaseServices.Profile|P String DesignCheckSetName {get;set;}
 Autodesk.Civil.DatabaseServices.Profile|P String StyleName {get;set;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double CutArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double FactoredCutArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double FactoredFillArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double FactoredUsableArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double FillArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double MomentOfCutArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double MomentOfFactoredCutArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double MomentOfFactoredFillArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double MomentOfFactoredUsableArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double MomentOfFillArea {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M Boolean Remove(Guid)
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M Boolean Remove(QTOMaterialList)
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M Boolean Remove(String)
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M Boolean Validate(MaterialVolumeCalculationMethodType)
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M IEnumerator GetObjectEnumerator()
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M IEnumerator<QTOMaterialList> GetEnumerator()
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M QTOMaterialList Add(String)
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M QTOMaterialList ImportCriteria(QTOCriteriaNameMapping)
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M Void Fix(MaterialVolumeCalculationMethodType)
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M Void RemoveAt(Int32)
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|P Int32 Count {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|P MaterialVolumeCalculationMethodType VolumeCalculationMethodType {get;set;}
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|P QTOMaterialList Item[Guid guid] {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|P QTOMaterialList Item[Int32 index] {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|P QTOMaterialList Item[String name] {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|M Boolean Remove(Guid)
+Autodesk.Civil.DatabaseServices.QTOMaterialList|M Boolean Remove(QTOMaterial)
+Autodesk.Civil.DatabaseServices.QTOMaterialList|M Boolean Remove(String)
+Autodesk.Civil.DatabaseServices.QTOMaterialList|M IEnumerator GetObjectEnumerator()
+Autodesk.Civil.DatabaseServices.QTOMaterialList|M IEnumerator<QTOMaterial> GetEnumerator()
+Autodesk.Civil.DatabaseServices.QTOMaterialList|M QTOMaterial Add(String)
+Autodesk.Civil.DatabaseServices.QTOMaterialList|M Void Dispose()
+Autodesk.Civil.DatabaseServices.QTOMaterialList|M Void RemoveAt(Int32)
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P Boolean IsCurveCorrectionEnabled {get;set;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P Double CurveCorrectionTolerance {get;set;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P Guid Guid {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P Int32 Count {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P ObjectId SampleLineGroupId {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P QTOMaterial Item[Guid guid] {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P QTOMaterial Item[Int32 index] {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P QTOMaterial Item[String name] {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P QTOMaterialListGapCollection MaterialListGaps {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P String Name {get;set;}
+Autodesk.Civil.DatabaseServices.QTOSectionalResult|P Double Station {get;}
+Autodesk.Civil.DatabaseServices.QTOSectionalResult|P ObjectId SampleLineId {get;}
+Autodesk.Civil.DatabaseServices.QTOSectionalResult|P QTOAreaResult AreaResult {get;}
+Autodesk.Civil.DatabaseServices.QTOSectionalResult|P QTOVolumeResult VolumeResult {get;}
+Autodesk.Civil.DatabaseServices.QTOSectionalResult|P String SampleLineName {get;}
+Autodesk.Civil.DatabaseServices.QTOVolumeResult|P Double CumulativeCutVolume {get;}
+Autodesk.Civil.DatabaseServices.QTOVolumeResult|P Double CumulativeFillVolume {get;}
+Autodesk.Civil.DatabaseServices.QTOVolumeResult|P Double CumulativeUsableVolume {get;}
+Autodesk.Civil.DatabaseServices.QTOVolumeResult|P Double IncrementalCutVolume {get;}
+Autodesk.Civil.DatabaseServices.QTOVolumeResult|P Double IncrementalFillVolume {get;}
+Autodesk.Civil.DatabaseServices.QTOVolumeResult|P Double IncrementalUsableVolume {get;}
+Autodesk.Civil.DatabaseServices.QuantityTakeoffResult|M QTOSectionalResult GetResult(Double)
+Autodesk.Civil.DatabaseServices.QuantityTakeoffResult|M QTOSectionalResult GetResult(Double,Double)
+Autodesk.Civil.DatabaseServices.QuantityTakeoffResult|M QTOSectionalResult GetResult(ObjectId)
+Autodesk.Civil.DatabaseServices.QuantityTakeoffResult|M QTOSectionalResult GetResult(String)
+Autodesk.Civil.DatabaseServices.QuantityTakeoffResult|M QTOSectionalResult[] GetResultsAlongSampleLines()
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M Guid GetMappingGuid(String)
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M Guid GetMaterialGuid(Guid,String)
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M MaterialSectionSourceCollection GetMaterialSectionSources()
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M ObjectIdCollection GetAvailableSampleLineLabelGroupIds()
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M ObjectIdCollection GetMassHaulViewIds()
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M ObjectIdCollection GetSampleLineIds()
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M ObjectIdCollection GetSampleLineIds(Double,Double)
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M QuantityTakeoffResult GetTotalVolumeResultDataForMaterialList(Guid)
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M SectionSourceCollection GetSectionSources()
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M String[] GetMaterialNamesInMapping(Guid)
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M String[] GetQTOMappingNames()
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M static ObjectId Create(String,ObjectId)
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M static Void ReportQuantities(ObjectId,String,String,String)
+Autodesk.Civil.DatabaseServices.SampleLineGroup|P ObjectId DefaultSamplineLabelStyleId {get;set;}
+Autodesk.Civil.DatabaseServices.SampleLineGroup|P ObjectId DefaultSamplineStyleId {get;set;}
+Autodesk.Civil.DatabaseServices.SampleLineGroup|P ObjectId ParentAlignmentId {get;}
+Autodesk.Civil.DatabaseServices.SampleLineGroup|P QTOMaterialListCollection MaterialLists {get;}
+Autodesk.Civil.DatabaseServices.SampleLineGroup|P SectionViewGroup IndividualSectionViewGroup {get;}
+Autodesk.Civil.DatabaseServices.SampleLineGroup|P SectionViewGroupCollection SectionViewGroups {get;}
+Autodesk.Civil.DatabaseServices.SampleLine|M ObjectId GetMaterialSectionId(Guid,Guid)
+Autodesk.Civil.DatabaseServices.SampleLine|M ObjectId GetSectionId(ObjectId)
+Autodesk.Civil.DatabaseServices.SampleLine|M ObjectIdCollection GetSectionIds()
+Autodesk.Civil.DatabaseServices.SampleLine|M ObjectIdCollection GetSectionViewIds()
+Autodesk.Civil.DatabaseServices.SampleLine|M static ObjectId Create(String,ObjectId,Double)
+Autodesk.Civil.DatabaseServices.SampleLine|M static ObjectId Create(String,ObjectId,Point2dCollection)
+Autodesk.Civil.DatabaseServices.SampleLine|P Boolean LockToStation {get;set;}
+Autodesk.Civil.DatabaseServices.SampleLine|P Double Station {get;set;}
+Autodesk.Civil.DatabaseServices.SampleLine|P Int32 Number {get;}
+Autodesk.Civil.DatabaseServices.SampleLine|P ObjectId GroupId {get;}
+Autodesk.Civil.DatabaseServices.SampleLine|P ObjectId StyleId {get;set;}
+Autodesk.Civil.DatabaseServices.SampleLine|P SampleLineVertexCollection Vertices {get;}
+Autodesk.Civil.DatabaseServices.SampleLine|P String StyleName {get;set;}
+Autodesk.Civil.DatabaseServices.SectionPoint|P Int32 SegmentTo {get;}
+Autodesk.Civil.DatabaseServices.SectionPoint|P Point3d Location {get;}
+Autodesk.Civil.DatabaseServices.Section|P Double LeftOffset {get;}
+Autodesk.Civil.DatabaseServices.Section|P Double LeftSwathWidth {get;set;}
+Autodesk.Civil.DatabaseServices.Section|P Double MaximumElevation {get;}
+Autodesk.Civil.DatabaseServices.Section|P Double MinmumElevation {get;}
+Autodesk.Civil.DatabaseServices.Section|P Double RightOffset {get;}
+Autodesk.Civil.DatabaseServices.Section|P Double RightSwathWidth {get;set;}
+Autodesk.Civil.DatabaseServices.Section|P Double Station {get;}
+Autodesk.Civil.DatabaseServices.Section|P ObjectId CorridorSurfaceId {get;}
+Autodesk.Civil.DatabaseServices.Section|P ObjectId ParentId {get;}
+Autodesk.Civil.DatabaseServices.Section|P ObjectId SampleLineId {get;}
+Autodesk.Civil.DatabaseServices.Section|P ObjectId SourceId {get;}
+Autodesk.Civil.DatabaseServices.Section|P ObjectId StyleId {get;set;}
+Autodesk.Civil.DatabaseServices.Section|P SectionPointCollection SectionPoints {get;}
+Autodesk.Civil.DatabaseServices.Section|P SectionSourceType SourceType {get;}
+Autodesk.Civil.DatabaseServices.Section|P SectionUpdateType UpdateMode {get;set;}
+Autodesk.Civil.DatabaseServices.Section|P String SourceName {get;}
+Autodesk.Civil.DatabaseServices.Section|P String StyleName {get;set;}
 Autodesk.Civil.DatabaseServices.Structure|M Boolean IsConnectedPipeFlowingIn(Int32)
 Autodesk.Civil.DatabaseServices.Structure|M Boolean IsConnectedPipeFlowingOut(Int32)
 Autodesk.Civil.DatabaseServices.Structure|M Boolean IsPointInsideStructureRegion(Point3d)
@@ -1668,6 +2060,93 @@ Autodesk.Civil.DatabaseServices.Alignment|P String StyleName {get;set;}
 Autodesk.Civil.DatabaseServices.Alignment|P SuperelevationCriticalStationCollection SuperelevationCriticalStations {get;}
 Autodesk.Civil.DatabaseServices.Alignment|P SuperelevationCurveCollection SuperelevationCurves {get;}
 Autodesk.Civil.DatabaseServices.Alignment|P SuperelevationType SuperelevationType {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|M Boolean IsFeatureLineBased()
+Autodesk.Civil.DatabaseServices.BaseBaseline|M Double[] SortedStations()
+Autodesk.Civil.DatabaseServices.BaseBaseline|M Point3d StationOffsetElevationToXYZ(Point3d)
+Autodesk.Civil.DatabaseServices.BaseBaseline|M Vector3d GetDirectionAtStation(Double)
+Autodesk.Civil.DatabaseServices.BaseBaseline|M Void SetAlignmentAndProfile(ObjectId,ObjectId)
+Autodesk.Civil.DatabaseServices.BaseBaseline|P CorridorBaselineType BaselineType {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P Double EndStation {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P Double StartStation {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P Guid BaselineGuid {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P Guid baselineGUID {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P ObjectId AlignmentId {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P ObjectId CorridorId {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P ObjectId FeatureLineId {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P ObjectId ProfileId {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P Vector3d DirectionAtStation[Double station] {get;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|M BaselineRegion Split(Double)
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Boolean RemoveOverriddenStation(Double)
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Double[] AdditionalStations()
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Double[] SortedStations()
+Autodesk.Civil.DatabaseServices.BaselineRegion|M ObjectIdCollection ExportSolids(ExportCorridorSolidsParams,Database)
+Autodesk.Civil.DatabaseServices.BaselineRegion|M ObjectIdCollection ExportSolids(ExportCorridorSolidsParams,Double,Double,Database)
+Autodesk.Civil.DatabaseServices.BaselineRegion|M OverriddenStationInfo[] GetOverriddenStations()
+Autodesk.Civil.DatabaseServices.BaselineRegion|M SubassemblyTargetInfoCollection GetTargets()
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Void AddStation(Double,String)
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Void ClearAdditionalStations()
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Void DeleteStation(Double)
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Void Match(BaselineRegion,RegionMatchType)
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Void Merge(BaselineRegion,BaselineRegion)
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Void SetTargets(SubassemblyTargetInfoCollection)
+Autodesk.Civil.DatabaseServices.BaselineRegion|P AppliedAssemblyCollection AppliedAssemblies {get;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P AppliedAssemblySetting AppliedAssemblySetting {get;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P Boolean IsProcessed {get;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P Boolean NeedsProcessing {get;set;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P Double EndStation {get;set;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P Double StartStation {get;set;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P Guid RegionGUID {get;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P ObjectId AssemblyId {get;set;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P ObjectId CorridorId {get;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P OffsetBaselineCollection OffsetBaselines {get;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P String Name {get;set;}
+Autodesk.Civil.DatabaseServices.Baseline|M AppliedAssembly GetAppliedAssemblyAtIndex(Int32)
+Autodesk.Civil.DatabaseServices.Baseline|M AppliedAssembly GetAppliedAssemblyAtStation(Double)
+Autodesk.Civil.DatabaseServices.Baseline|M Boolean IsFeatureLineBased()
+Autodesk.Civil.DatabaseServices.Baseline|M Double[] SortedStations()
+Autodesk.Civil.DatabaseServices.Baseline|M Int32 ImportTransitions(String)
+Autodesk.Civil.DatabaseServices.Baseline|M List<CorridorTransitionSet> getTransitions()
+Autodesk.Civil.DatabaseServices.Baseline|M ObjectIdCollection ExportSolids(ExportCorridorSolidsParams,Database)
+Autodesk.Civil.DatabaseServices.Baseline|M SubassemblyTargetInfoCollection GetTargets()
+Autodesk.Civil.DatabaseServices.Baseline|M Void ExportTransitions(String)
+Autodesk.Civil.DatabaseServices.Baseline|M Void SetFeatureLine(ObjectId)
+Autodesk.Civil.DatabaseServices.Baseline|M Void SetTargets(SubassemblyTargetInfoCollection)
+Autodesk.Civil.DatabaseServices.Baseline|M Void SetTransitions(IEnumerable<CorridorTransitionSet>)
+Autodesk.Civil.DatabaseServices.Baseline|M Void UpdateStation(Double)
+Autodesk.Civil.DatabaseServices.Baseline|P AppliedAssembly AppliedAssembly[Double station] {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P AppliedAssembly AppliedAssembly[Int32 index] {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P BaselineFeatureLines MainBaselineFeatureLines {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P BaselineFeatureLinesCollection OffsetBaselineFeatureLinesCol {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P BaselineRegionCollection BaselineRegions {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P Boolean IsProcessed {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P Boolean NeedsProcessing {get;set;}
+Autodesk.Civil.DatabaseServices.Baseline|P CorridorBaselineType BaselineType {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P Guid BaselineGuid {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P Guid baselineGUID {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P ObjectId AlignmentId {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P ObjectId ProfileId {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P String Name {get;set;}
+Autodesk.Civil.DatabaseServices.Corridor|M ObjectId ExportFeatureLinesAsCogoPoints(String,CorridorPointCodeSelector)
+Autodesk.Civil.DatabaseServices.Corridor|M ObjectId ExportFeatureLinesAsCogoPoints(String,CorridorPointCodeSelector,ValueType)
+Autodesk.Civil.DatabaseServices.Corridor|M ObjectIdCollection ExportSolids(ExportCorridorSolidsParams,Database)
+Autodesk.Civil.DatabaseServices.Corridor|M String[] GetLinkCodes()
+Autodesk.Civil.DatabaseServices.Corridor|M String[] GetPointCodes()
+Autodesk.Civil.DatabaseServices.Corridor|M String[] GetShapeCodes()
+Autodesk.Civil.DatabaseServices.Corridor|M SubassemblyTargetInfoCollection GetTargets()
+Autodesk.Civil.DatabaseServices.Corridor|M Void Rebuild()
+Autodesk.Civil.DatabaseServices.Corridor|M Void SetTargets(SubassemblyTargetInfoCollection)
+Autodesk.Civil.DatabaseServices.Corridor|P BaselineCollection Baselines {get;}
+Autodesk.Civil.DatabaseServices.Corridor|P Boolean IsOutOfDate {get;}
+Autodesk.Civil.DatabaseServices.Corridor|P Boolean RebuildAutomatic {get;set;}
+Autodesk.Civil.DatabaseServices.Corridor|P CorridorRegionLockType RegionLockMode {get;set;}
+Autodesk.Civil.DatabaseServices.Corridor|P CorridorSlopePatternCollection SlopePatterns {get;}
+Autodesk.Civil.DatabaseServices.Corridor|P CorridorSurfaceCollection CorridorSurfaces {get;}
+Autodesk.Civil.DatabaseServices.Corridor|P Double MaximumTriangleSideLength {get;set;}
+Autodesk.Civil.DatabaseServices.Corridor|P FeatureLineCodeInfoCollection FeatureLineCodeInfos {get;}
+Autodesk.Civil.DatabaseServices.Corridor|P ObjectId CodeSetStyleId {get;set;}
+Autodesk.Civil.DatabaseServices.Corridor|P ObjectId StyleId {get;set;}
+Autodesk.Civil.DatabaseServices.Corridor|P String CodeSetStyleName {get;set;}
+Autodesk.Civil.DatabaseServices.Corridor|P String StyleName {get;set;}
 Autodesk.Civil.DatabaseServices.Entity|M DataShortcutKey GetReferenceInfo()
 Autodesk.Civil.DatabaseServices.Entity|M UInt64 ComputeFingerPrint()
 Autodesk.Civil.DatabaseServices.Entity|P Boolean IsCWSReferenceObject {get;}
@@ -1907,6 +2386,116 @@ Autodesk.Civil.DatabaseServices.Profile|P ProfileUpdateType UpdateMode {get;set;
 Autodesk.Civil.DatabaseServices.Profile|P String DataSourceName {get;}
 Autodesk.Civil.DatabaseServices.Profile|P String DesignCheckSetName {get;set;}
 Autodesk.Civil.DatabaseServices.Profile|P String StyleName {get;set;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double CutArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double FactoredCutArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double FactoredFillArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double FactoredUsableArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double FillArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double MomentOfCutArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double MomentOfFactoredCutArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double MomentOfFactoredFillArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double MomentOfFactoredUsableArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double MomentOfFillArea {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M Boolean Remove(Guid)
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M Boolean Remove(QTOMaterialList)
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M Boolean Remove(String)
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M Boolean Validate(MaterialVolumeCalculationMethodType)
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M IEnumerator GetObjectEnumerator()
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M IEnumerator<QTOMaterialList> GetEnumerator()
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M QTOMaterialList Add(String)
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M QTOMaterialList ImportCriteria(QTOCriteriaNameMapping)
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M Void Fix(MaterialVolumeCalculationMethodType)
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M Void RemoveAt(Int32)
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|P Int32 Count {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|P MaterialVolumeCalculationMethodType VolumeCalculationMethodType {get;set;}
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|P QTOMaterialList Item[Guid guid] {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|P QTOMaterialList Item[Int32 index] {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|P QTOMaterialList Item[String name] {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|M Boolean Remove(Guid)
+Autodesk.Civil.DatabaseServices.QTOMaterialList|M Boolean Remove(QTOMaterial)
+Autodesk.Civil.DatabaseServices.QTOMaterialList|M Boolean Remove(String)
+Autodesk.Civil.DatabaseServices.QTOMaterialList|M IEnumerator GetObjectEnumerator()
+Autodesk.Civil.DatabaseServices.QTOMaterialList|M IEnumerator<QTOMaterial> GetEnumerator()
+Autodesk.Civil.DatabaseServices.QTOMaterialList|M QTOMaterial Add(String)
+Autodesk.Civil.DatabaseServices.QTOMaterialList|M Void Dispose()
+Autodesk.Civil.DatabaseServices.QTOMaterialList|M Void RemoveAt(Int32)
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P Boolean IsCurveCorrectionEnabled {get;set;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P Double CurveCorrectionTolerance {get;set;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P Guid Guid {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P Int32 Count {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P ObjectId SampleLineGroupId {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P QTOMaterial Item[Guid guid] {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P QTOMaterial Item[Int32 index] {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P QTOMaterial Item[String name] {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P QTOMaterialListGapCollection MaterialListGaps {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P String Name {get;set;}
+Autodesk.Civil.DatabaseServices.QTOSectionalResult|P Double Station {get;}
+Autodesk.Civil.DatabaseServices.QTOSectionalResult|P ObjectId SampleLineId {get;}
+Autodesk.Civil.DatabaseServices.QTOSectionalResult|P QTOAreaResult AreaResult {get;}
+Autodesk.Civil.DatabaseServices.QTOSectionalResult|P QTOVolumeResult VolumeResult {get;}
+Autodesk.Civil.DatabaseServices.QTOSectionalResult|P String SampleLineName {get;}
+Autodesk.Civil.DatabaseServices.QTOVolumeResult|P Double CumulativeCutVolume {get;}
+Autodesk.Civil.DatabaseServices.QTOVolumeResult|P Double CumulativeFillVolume {get;}
+Autodesk.Civil.DatabaseServices.QTOVolumeResult|P Double CumulativeUsableVolume {get;}
+Autodesk.Civil.DatabaseServices.QTOVolumeResult|P Double IncrementalCutVolume {get;}
+Autodesk.Civil.DatabaseServices.QTOVolumeResult|P Double IncrementalFillVolume {get;}
+Autodesk.Civil.DatabaseServices.QTOVolumeResult|P Double IncrementalUsableVolume {get;}
+Autodesk.Civil.DatabaseServices.QuantityTakeoffResult|M QTOSectionalResult GetResult(Double)
+Autodesk.Civil.DatabaseServices.QuantityTakeoffResult|M QTOSectionalResult GetResult(Double,Double)
+Autodesk.Civil.DatabaseServices.QuantityTakeoffResult|M QTOSectionalResult GetResult(ObjectId)
+Autodesk.Civil.DatabaseServices.QuantityTakeoffResult|M QTOSectionalResult GetResult(String)
+Autodesk.Civil.DatabaseServices.QuantityTakeoffResult|M QTOSectionalResult[] GetResultsAlongSampleLines()
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M Guid GetMappingGuid(String)
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M Guid GetMaterialGuid(Guid,String)
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M MaterialSectionSourceCollection GetMaterialSectionSources()
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M ObjectIdCollection GetAvailableSampleLineLabelGroupIds()
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M ObjectIdCollection GetMassHaulViewIds()
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M ObjectIdCollection GetSampleLineIds()
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M ObjectIdCollection GetSampleLineIds(Double,Double)
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M QuantityTakeoffResult GetTotalVolumeResultDataForMaterialList(Guid)
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M SectionSourceCollection GetSectionSources()
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M String[] GetMaterialNamesInMapping(Guid)
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M String[] GetQTOMappingNames()
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M static ObjectId Create(String,ObjectId)
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M static Void ReportQuantities(ObjectId,String,String,String)
+Autodesk.Civil.DatabaseServices.SampleLineGroup|P ObjectId DefaultSamplineLabelStyleId {get;set;}
+Autodesk.Civil.DatabaseServices.SampleLineGroup|P ObjectId DefaultSamplineStyleId {get;set;}
+Autodesk.Civil.DatabaseServices.SampleLineGroup|P ObjectId ParentAlignmentId {get;}
+Autodesk.Civil.DatabaseServices.SampleLineGroup|P QTOMaterialListCollection MaterialLists {get;}
+Autodesk.Civil.DatabaseServices.SampleLineGroup|P SectionViewGroup IndividualSectionViewGroup {get;}
+Autodesk.Civil.DatabaseServices.SampleLineGroup|P SectionViewGroupCollection SectionViewGroups {get;}
+Autodesk.Civil.DatabaseServices.SampleLine|M ObjectId GetMaterialSectionId(Guid,Guid)
+Autodesk.Civil.DatabaseServices.SampleLine|M ObjectId GetSectionId(ObjectId)
+Autodesk.Civil.DatabaseServices.SampleLine|M ObjectIdCollection GetSectionIds()
+Autodesk.Civil.DatabaseServices.SampleLine|M ObjectIdCollection GetSectionViewIds()
+Autodesk.Civil.DatabaseServices.SampleLine|M static ObjectId Create(String,ObjectId,Double)
+Autodesk.Civil.DatabaseServices.SampleLine|M static ObjectId Create(String,ObjectId,Point2dCollection)
+Autodesk.Civil.DatabaseServices.SampleLine|P Boolean LockToStation {get;set;}
+Autodesk.Civil.DatabaseServices.SampleLine|P Double Station {get;set;}
+Autodesk.Civil.DatabaseServices.SampleLine|P Int32 Number {get;}
+Autodesk.Civil.DatabaseServices.SampleLine|P ObjectId GroupId {get;}
+Autodesk.Civil.DatabaseServices.SampleLine|P ObjectId StyleId {get;set;}
+Autodesk.Civil.DatabaseServices.SampleLine|P SampleLineVertexCollection Vertices {get;}
+Autodesk.Civil.DatabaseServices.SampleLine|P String StyleName {get;set;}
+Autodesk.Civil.DatabaseServices.SectionPoint|P Int32 SegmentTo {get;}
+Autodesk.Civil.DatabaseServices.SectionPoint|P Point3d Location {get;}
+Autodesk.Civil.DatabaseServices.Section|P Double LeftOffset {get;}
+Autodesk.Civil.DatabaseServices.Section|P Double LeftSwathWidth {get;set;}
+Autodesk.Civil.DatabaseServices.Section|P Double MaximumElevation {get;}
+Autodesk.Civil.DatabaseServices.Section|P Double MinmumElevation {get;}
+Autodesk.Civil.DatabaseServices.Section|P Double RightOffset {get;}
+Autodesk.Civil.DatabaseServices.Section|P Double RightSwathWidth {get;set;}
+Autodesk.Civil.DatabaseServices.Section|P Double Station {get;}
+Autodesk.Civil.DatabaseServices.Section|P ObjectId CorridorSurfaceId {get;}
+Autodesk.Civil.DatabaseServices.Section|P ObjectId ParentId {get;}
+Autodesk.Civil.DatabaseServices.Section|P ObjectId SampleLineId {get;}
+Autodesk.Civil.DatabaseServices.Section|P ObjectId SourceId {get;}
+Autodesk.Civil.DatabaseServices.Section|P ObjectId StyleId {get;set;}
+Autodesk.Civil.DatabaseServices.Section|P SectionPointCollection SectionPoints {get;}
+Autodesk.Civil.DatabaseServices.Section|P SectionSourceType SourceType {get;}
+Autodesk.Civil.DatabaseServices.Section|P SectionUpdateType UpdateMode {get;set;}
+Autodesk.Civil.DatabaseServices.Section|P String SourceName {get;}
+Autodesk.Civil.DatabaseServices.Section|P String StyleName {get;set;}
 Autodesk.Civil.DatabaseServices.Structure|M Boolean IsConnectedPipeFlowingIn(Int32)
 Autodesk.Civil.DatabaseServices.Structure|M Boolean IsConnectedPipeFlowingOut(Int32)
 Autodesk.Civil.DatabaseServices.Structure|M Boolean IsPointInsideStructureRegion(Point3d)
@@ -2406,6 +2995,93 @@ Autodesk.Civil.DatabaseServices.Alignment|P String StyleName {get;set;}
 Autodesk.Civil.DatabaseServices.Alignment|P SuperelevationCriticalStationCollection SuperelevationCriticalStations {get;}
 Autodesk.Civil.DatabaseServices.Alignment|P SuperelevationCurveCollection SuperelevationCurves {get;}
 Autodesk.Civil.DatabaseServices.Alignment|P SuperelevationType SuperelevationType {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|M Boolean IsFeatureLineBased()
+Autodesk.Civil.DatabaseServices.BaseBaseline|M Double[] SortedStations()
+Autodesk.Civil.DatabaseServices.BaseBaseline|M Point3d StationOffsetElevationToXYZ(Point3d)
+Autodesk.Civil.DatabaseServices.BaseBaseline|M Vector3d GetDirectionAtStation(Double)
+Autodesk.Civil.DatabaseServices.BaseBaseline|M Void SetAlignmentAndProfile(ObjectId,ObjectId)
+Autodesk.Civil.DatabaseServices.BaseBaseline|P CorridorBaselineType BaselineType {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P Double EndStation {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P Double StartStation {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P Guid BaselineGuid {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P Guid baselineGUID {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P ObjectId AlignmentId {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P ObjectId CorridorId {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P ObjectId FeatureLineId {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P ObjectId ProfileId {get;}
+Autodesk.Civil.DatabaseServices.BaseBaseline|P Vector3d DirectionAtStation[Double station] {get;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|M BaselineRegion Split(Double)
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Boolean RemoveOverriddenStation(Double)
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Double[] AdditionalStations()
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Double[] SortedStations()
+Autodesk.Civil.DatabaseServices.BaselineRegion|M ObjectIdCollection ExportSolids(ExportCorridorSolidsParams,Database)
+Autodesk.Civil.DatabaseServices.BaselineRegion|M ObjectIdCollection ExportSolids(ExportCorridorSolidsParams,Double,Double,Database)
+Autodesk.Civil.DatabaseServices.BaselineRegion|M OverriddenStationInfo[] GetOverriddenStations()
+Autodesk.Civil.DatabaseServices.BaselineRegion|M SubassemblyTargetInfoCollection GetTargets()
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Void AddStation(Double,String)
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Void ClearAdditionalStations()
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Void DeleteStation(Double)
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Void Match(BaselineRegion,RegionMatchType)
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Void Merge(BaselineRegion,BaselineRegion)
+Autodesk.Civil.DatabaseServices.BaselineRegion|M Void SetTargets(SubassemblyTargetInfoCollection)
+Autodesk.Civil.DatabaseServices.BaselineRegion|P AppliedAssemblyCollection AppliedAssemblies {get;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P AppliedAssemblySetting AppliedAssemblySetting {get;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P Boolean IsProcessed {get;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P Boolean NeedsProcessing {get;set;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P Double EndStation {get;set;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P Double StartStation {get;set;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P Guid RegionGUID {get;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P ObjectId AssemblyId {get;set;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P ObjectId CorridorId {get;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P OffsetBaselineCollection OffsetBaselines {get;}
+Autodesk.Civil.DatabaseServices.BaselineRegion|P String Name {get;set;}
+Autodesk.Civil.DatabaseServices.Baseline|M AppliedAssembly GetAppliedAssemblyAtIndex(Int32)
+Autodesk.Civil.DatabaseServices.Baseline|M AppliedAssembly GetAppliedAssemblyAtStation(Double)
+Autodesk.Civil.DatabaseServices.Baseline|M Boolean IsFeatureLineBased()
+Autodesk.Civil.DatabaseServices.Baseline|M Double[] SortedStations()
+Autodesk.Civil.DatabaseServices.Baseline|M Int32 ImportTransitions(String)
+Autodesk.Civil.DatabaseServices.Baseline|M List<CorridorTransitionSet> getTransitions()
+Autodesk.Civil.DatabaseServices.Baseline|M ObjectIdCollection ExportSolids(ExportCorridorSolidsParams,Database)
+Autodesk.Civil.DatabaseServices.Baseline|M SubassemblyTargetInfoCollection GetTargets()
+Autodesk.Civil.DatabaseServices.Baseline|M Void ExportTransitions(String)
+Autodesk.Civil.DatabaseServices.Baseline|M Void SetFeatureLine(ObjectId)
+Autodesk.Civil.DatabaseServices.Baseline|M Void SetTargets(SubassemblyTargetInfoCollection)
+Autodesk.Civil.DatabaseServices.Baseline|M Void SetTransitions(IEnumerable<CorridorTransitionSet>)
+Autodesk.Civil.DatabaseServices.Baseline|M Void UpdateStation(Double)
+Autodesk.Civil.DatabaseServices.Baseline|P AppliedAssembly AppliedAssembly[Double station] {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P AppliedAssembly AppliedAssembly[Int32 index] {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P BaselineFeatureLines MainBaselineFeatureLines {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P BaselineFeatureLinesCollection OffsetBaselineFeatureLinesCol {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P BaselineRegionCollection BaselineRegions {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P Boolean IsProcessed {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P Boolean NeedsProcessing {get;set;}
+Autodesk.Civil.DatabaseServices.Baseline|P CorridorBaselineType BaselineType {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P Guid BaselineGuid {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P Guid baselineGUID {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P ObjectId AlignmentId {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P ObjectId ProfileId {get;}
+Autodesk.Civil.DatabaseServices.Baseline|P String Name {get;set;}
+Autodesk.Civil.DatabaseServices.Corridor|M ObjectId ExportFeatureLinesAsCogoPoints(String,CorridorPointCodeSelector)
+Autodesk.Civil.DatabaseServices.Corridor|M ObjectId ExportFeatureLinesAsCogoPoints(String,CorridorPointCodeSelector,ValueType)
+Autodesk.Civil.DatabaseServices.Corridor|M ObjectIdCollection ExportSolids(ExportCorridorSolidsParams,Database)
+Autodesk.Civil.DatabaseServices.Corridor|M String[] GetLinkCodes()
+Autodesk.Civil.DatabaseServices.Corridor|M String[] GetPointCodes()
+Autodesk.Civil.DatabaseServices.Corridor|M String[] GetShapeCodes()
+Autodesk.Civil.DatabaseServices.Corridor|M SubassemblyTargetInfoCollection GetTargets()
+Autodesk.Civil.DatabaseServices.Corridor|M Void Rebuild()
+Autodesk.Civil.DatabaseServices.Corridor|M Void SetTargets(SubassemblyTargetInfoCollection)
+Autodesk.Civil.DatabaseServices.Corridor|P BaselineCollection Baselines {get;}
+Autodesk.Civil.DatabaseServices.Corridor|P Boolean IsOutOfDate {get;}
+Autodesk.Civil.DatabaseServices.Corridor|P Boolean RebuildAutomatic {get;set;}
+Autodesk.Civil.DatabaseServices.Corridor|P CorridorRegionLockType RegionLockMode {get;set;}
+Autodesk.Civil.DatabaseServices.Corridor|P CorridorSlopePatternCollection SlopePatterns {get;}
+Autodesk.Civil.DatabaseServices.Corridor|P CorridorSurfaceCollection CorridorSurfaces {get;}
+Autodesk.Civil.DatabaseServices.Corridor|P Double MaximumTriangleSideLength {get;set;}
+Autodesk.Civil.DatabaseServices.Corridor|P FeatureLineCodeInfoCollection FeatureLineCodeInfos {get;}
+Autodesk.Civil.DatabaseServices.Corridor|P ObjectId CodeSetStyleId {get;set;}
+Autodesk.Civil.DatabaseServices.Corridor|P ObjectId StyleId {get;set;}
+Autodesk.Civil.DatabaseServices.Corridor|P String CodeSetStyleName {get;set;}
+Autodesk.Civil.DatabaseServices.Corridor|P String StyleName {get;set;}
 Autodesk.Civil.DatabaseServices.Entity|M DataShortcutKey GetReferenceInfo()
 Autodesk.Civil.DatabaseServices.Entity|M UInt64 ComputeFingerPrint()
 Autodesk.Civil.DatabaseServices.Entity|P Boolean IsCWSReferenceObject {get;}
@@ -2647,6 +3323,116 @@ Autodesk.Civil.DatabaseServices.Profile|P ProfileUpdateType UpdateMode {get;set;
 Autodesk.Civil.DatabaseServices.Profile|P String DataSourceName {get;}
 Autodesk.Civil.DatabaseServices.Profile|P String DesignCheckSetName {get;set;}
 Autodesk.Civil.DatabaseServices.Profile|P String StyleName {get;set;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double CutArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double FactoredCutArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double FactoredFillArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double FactoredUsableArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double FillArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double MomentOfCutArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double MomentOfFactoredCutArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double MomentOfFactoredFillArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double MomentOfFactoredUsableArea {get;}
+Autodesk.Civil.DatabaseServices.QTOAreaResult|P Double MomentOfFillArea {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M Boolean Remove(Guid)
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M Boolean Remove(QTOMaterialList)
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M Boolean Remove(String)
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M Boolean Validate(MaterialVolumeCalculationMethodType)
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M IEnumerator GetObjectEnumerator()
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M IEnumerator<QTOMaterialList> GetEnumerator()
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M QTOMaterialList Add(String)
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M QTOMaterialList ImportCriteria(QTOCriteriaNameMapping)
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M Void Fix(MaterialVolumeCalculationMethodType)
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|M Void RemoveAt(Int32)
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|P Int32 Count {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|P MaterialVolumeCalculationMethodType VolumeCalculationMethodType {get;set;}
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|P QTOMaterialList Item[Guid guid] {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|P QTOMaterialList Item[Int32 index] {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialListCollection|P QTOMaterialList Item[String name] {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|M Boolean Remove(Guid)
+Autodesk.Civil.DatabaseServices.QTOMaterialList|M Boolean Remove(QTOMaterial)
+Autodesk.Civil.DatabaseServices.QTOMaterialList|M Boolean Remove(String)
+Autodesk.Civil.DatabaseServices.QTOMaterialList|M IEnumerator GetObjectEnumerator()
+Autodesk.Civil.DatabaseServices.QTOMaterialList|M IEnumerator<QTOMaterial> GetEnumerator()
+Autodesk.Civil.DatabaseServices.QTOMaterialList|M QTOMaterial Add(String)
+Autodesk.Civil.DatabaseServices.QTOMaterialList|M Void Dispose()
+Autodesk.Civil.DatabaseServices.QTOMaterialList|M Void RemoveAt(Int32)
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P Boolean IsCurveCorrectionEnabled {get;set;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P Double CurveCorrectionTolerance {get;set;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P Guid Guid {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P Int32 Count {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P ObjectId SampleLineGroupId {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P QTOMaterial Item[Guid guid] {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P QTOMaterial Item[Int32 index] {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P QTOMaterial Item[String name] {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P QTOMaterialListGapCollection MaterialListGaps {get;}
+Autodesk.Civil.DatabaseServices.QTOMaterialList|P String Name {get;set;}
+Autodesk.Civil.DatabaseServices.QTOSectionalResult|P Double Station {get;}
+Autodesk.Civil.DatabaseServices.QTOSectionalResult|P ObjectId SampleLineId {get;}
+Autodesk.Civil.DatabaseServices.QTOSectionalResult|P QTOAreaResult AreaResult {get;}
+Autodesk.Civil.DatabaseServices.QTOSectionalResult|P QTOVolumeResult VolumeResult {get;}
+Autodesk.Civil.DatabaseServices.QTOSectionalResult|P String SampleLineName {get;}
+Autodesk.Civil.DatabaseServices.QTOVolumeResult|P Double CumulativeCutVolume {get;}
+Autodesk.Civil.DatabaseServices.QTOVolumeResult|P Double CumulativeFillVolume {get;}
+Autodesk.Civil.DatabaseServices.QTOVolumeResult|P Double CumulativeUsableVolume {get;}
+Autodesk.Civil.DatabaseServices.QTOVolumeResult|P Double IncrementalCutVolume {get;}
+Autodesk.Civil.DatabaseServices.QTOVolumeResult|P Double IncrementalFillVolume {get;}
+Autodesk.Civil.DatabaseServices.QTOVolumeResult|P Double IncrementalUsableVolume {get;}
+Autodesk.Civil.DatabaseServices.QuantityTakeoffResult|M QTOSectionalResult GetResult(Double)
+Autodesk.Civil.DatabaseServices.QuantityTakeoffResult|M QTOSectionalResult GetResult(Double,Double)
+Autodesk.Civil.DatabaseServices.QuantityTakeoffResult|M QTOSectionalResult GetResult(ObjectId)
+Autodesk.Civil.DatabaseServices.QuantityTakeoffResult|M QTOSectionalResult GetResult(String)
+Autodesk.Civil.DatabaseServices.QuantityTakeoffResult|M QTOSectionalResult[] GetResultsAlongSampleLines()
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M Guid GetMappingGuid(String)
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M Guid GetMaterialGuid(Guid,String)
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M MaterialSectionSourceCollection GetMaterialSectionSources()
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M ObjectIdCollection GetAvailableSampleLineLabelGroupIds()
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M ObjectIdCollection GetMassHaulViewIds()
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M ObjectIdCollection GetSampleLineIds()
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M ObjectIdCollection GetSampleLineIds(Double,Double)
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M QuantityTakeoffResult GetTotalVolumeResultDataForMaterialList(Guid)
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M SectionSourceCollection GetSectionSources()
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M String[] GetMaterialNamesInMapping(Guid)
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M String[] GetQTOMappingNames()
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M static ObjectId Create(String,ObjectId)
+Autodesk.Civil.DatabaseServices.SampleLineGroup|M static Void ReportQuantities(ObjectId,String,String,String)
+Autodesk.Civil.DatabaseServices.SampleLineGroup|P ObjectId DefaultSamplineLabelStyleId {get;set;}
+Autodesk.Civil.DatabaseServices.SampleLineGroup|P ObjectId DefaultSamplineStyleId {get;set;}
+Autodesk.Civil.DatabaseServices.SampleLineGroup|P ObjectId ParentAlignmentId {get;}
+Autodesk.Civil.DatabaseServices.SampleLineGroup|P QTOMaterialListCollection MaterialLists {get;}
+Autodesk.Civil.DatabaseServices.SampleLineGroup|P SectionViewGroup IndividualSectionViewGroup {get;}
+Autodesk.Civil.DatabaseServices.SampleLineGroup|P SectionViewGroupCollection SectionViewGroups {get;}
+Autodesk.Civil.DatabaseServices.SampleLine|M ObjectId GetMaterialSectionId(Guid,Guid)
+Autodesk.Civil.DatabaseServices.SampleLine|M ObjectId GetSectionId(ObjectId)
+Autodesk.Civil.DatabaseServices.SampleLine|M ObjectIdCollection GetSectionIds()
+Autodesk.Civil.DatabaseServices.SampleLine|M ObjectIdCollection GetSectionViewIds()
+Autodesk.Civil.DatabaseServices.SampleLine|M static ObjectId Create(String,ObjectId,Double)
+Autodesk.Civil.DatabaseServices.SampleLine|M static ObjectId Create(String,ObjectId,Point2dCollection)
+Autodesk.Civil.DatabaseServices.SampleLine|P Boolean LockToStation {get;set;}
+Autodesk.Civil.DatabaseServices.SampleLine|P Double Station {get;set;}
+Autodesk.Civil.DatabaseServices.SampleLine|P Int32 Number {get;}
+Autodesk.Civil.DatabaseServices.SampleLine|P ObjectId GroupId {get;}
+Autodesk.Civil.DatabaseServices.SampleLine|P ObjectId StyleId {get;set;}
+Autodesk.Civil.DatabaseServices.SampleLine|P SampleLineVertexCollection Vertices {get;}
+Autodesk.Civil.DatabaseServices.SampleLine|P String StyleName {get;set;}
+Autodesk.Civil.DatabaseServices.SectionPoint|P Int32 SegmentTo {get;}
+Autodesk.Civil.DatabaseServices.SectionPoint|P Point3d Location {get;}
+Autodesk.Civil.DatabaseServices.Section|P Double LeftOffset {get;}
+Autodesk.Civil.DatabaseServices.Section|P Double LeftSwathWidth {get;set;}
+Autodesk.Civil.DatabaseServices.Section|P Double MaximumElevation {get;}
+Autodesk.Civil.DatabaseServices.Section|P Double MinmumElevation {get;}
+Autodesk.Civil.DatabaseServices.Section|P Double RightOffset {get;}
+Autodesk.Civil.DatabaseServices.Section|P Double RightSwathWidth {get;set;}
+Autodesk.Civil.DatabaseServices.Section|P Double Station {get;}
+Autodesk.Civil.DatabaseServices.Section|P ObjectId CorridorSurfaceId {get;}
+Autodesk.Civil.DatabaseServices.Section|P ObjectId ParentId {get;}
+Autodesk.Civil.DatabaseServices.Section|P ObjectId SampleLineId {get;}
+Autodesk.Civil.DatabaseServices.Section|P ObjectId SourceId {get;}
+Autodesk.Civil.DatabaseServices.Section|P ObjectId StyleId {get;set;}
+Autodesk.Civil.DatabaseServices.Section|P SectionPointCollection SectionPoints {get;}
+Autodesk.Civil.DatabaseServices.Section|P SectionSourceType SourceType {get;}
+Autodesk.Civil.DatabaseServices.Section|P SectionUpdateType UpdateMode {get;set;}
+Autodesk.Civil.DatabaseServices.Section|P String SourceName {get;}
+Autodesk.Civil.DatabaseServices.Section|P String StyleName {get;set;}
 Autodesk.Civil.DatabaseServices.Structure|M Boolean IsConnectedPipeFlowingIn(Int32)
 Autodesk.Civil.DatabaseServices.Structure|M Boolean IsConnectedPipeFlowingOut(Int32)
 Autodesk.Civil.DatabaseServices.Structure|M Boolean IsPointInsideStructureRegion(Point3d)

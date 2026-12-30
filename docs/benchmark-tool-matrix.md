@@ -1,9 +1,26 @@
 # Independent full-coverage benchmark design
 
-This is a design, not an executed run. Inventory: 49 MCP tools from current CadTools attributes, including cad_csharp.
+This is a design, not an executed run. Inventory: 66 MCP tools from current CadTools attributes, including cad_csharp.
 
 | Tool | Fixture | Required assertions | Prerequisites and side effects |
 |---|---|---|---|
+| cad_find | Russian fillet query | Top action is fillet. | Check restricted profiles separately. |
+| cad_db_sync | Full fixture | Completed with a positive entity count. | Local SQLite. |
+| cad_db_status | Recently synced fixture | Current revision matches. | Requires index. |
+| cad_db_snapshot | Named revision | Snapshot name persists. | Historical only. |
+| cad_db_diff | Compare with same snapshot | Zero differences. | Exercise changes separately. |
+| cad_db_query | Fixture line | Handle filter returns line of length 100. | C# fixture. |
+| cad_db_aggregate | Same line | Grouped length equals 100. | C# fixture. |
+| cad_standard_check | Disallowed layers | Actual violations returned. | Indexed entities. |
+| cad_job | Create a single batch | One pending step. | Separate restart test. |
+| cad_knowledge_save | Previewed circle | Positive measured checks. | Writes benchmark recipe. |
+| cad_knowledge_search | Unknown name | Empty result. | Separate positive test. |
+| cad_pdf_review | Published sheet | Hash matches and PNG decodes. | Plotter required. |
+| cad_drawing_diff | Same saved DWG on both sides and two DXF revisions | Identical saved drawing has no differences. Check expected edits on DXF separately. | Saved model space only. |
+| cad_dxf_write | Create a new circle file in the benchmark folder | Verify radius after reopening. | Requires optional ezdxf. |
+| cad_dxf_read | Read a circle from a new offline file | Verify radius independently of write acknowledgement. | Requires optional ezdxf. |
+| cad_recipe_save | Save a circle with a radius parameter | Expand with a new radius, validate plan. | Dedicated benchmark library. |
+| cad_recipe | List the isolated library | Check the name array. | No live drawing changes. |
 | cad_sessions | Broker/current worker; protocol fixture for second worker | Current session/process found; stale descriptors never treated as live; pin returns expected context | Without a second real worker, its branch is SKIPPED; never fabricate two sessions. |
 | cad_documents | User sentinel DWG and two new benchmark DWGs | Unique document_id, correct active flag, stable project_key after fixture reopen | Never close user documents. |
 | cad_context | mm/Model fixture and paper layout | Exact scope/revision/INSUNITS/units; active/inactive editor availability; stale revision accepted for reads | Unit/Model changes block further writes. |

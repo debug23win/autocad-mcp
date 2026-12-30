@@ -23,7 +23,7 @@ internal static class PdfReferences
         return path;
     }
 
-    internal static CallToolResult Read(string path, int page, int textOffset, int maxChars, bool render, int maxDimension, bool attach, string? password)
+    internal static CallToolResult Read(string path, int page, int textOffset, int maxChars, bool render, int maxDimension, bool attach, string? password, string? expectedHash=null)
     {
         if (page < 1 || textOffset < 0 || maxChars is < 1 or > 50000 || maxDimension is < 256 or > 2400)
             throw new CadFault("INVALID_PAGE", "page >= 1, text_offset >= 0, max_chars 1..50000, max_dimension 256..2400");
@@ -32,6 +32,9 @@ internal static class PdfReferences
         // Parse a bounded snapshot, so the page, source hash and rendering refer to the same bytes.
         if (input.Length > MaximumBytes) throw new CadFault("FILE_TOO_LARGE", "PDF grew beyond 100 MiB");
         var bytes = new byte[checked((int)input.Length)]; input.ReadExactly(bytes);
+        var sha256=Convert.ToHexString(SHA256.HashData(bytes));
+        if(expectedHash!=null && !string.Equals(expectedHash,sha256,StringComparison.OrdinalIgnoreCase))
+            throw new CadFault("PUBLICATION_CHANGED","PDF differs from publication receipt");
         using var document = PdfDocument.Open(bytes, new ParsingOptions { Password = password ?? "", FilterProvider = SkiaRenderingParsingOptions.Instance.FilterProvider });
         if (page > document.NumberOfPages) throw new CadFault("PDF_PAGE_NOT_FOUND", "PDF has " + document.NumberOfPages + " pages");
         var source = document.GetPage(page);
@@ -57,7 +60,7 @@ internal static class PdfReferences
             catch (Exception error) when (error is not OutOfMemoryException)
             { renderError = "PDF_RENDER_FAILED: " + error.Message; }
         }
-        var data = new { path, bytes = bytes.Length, sha256 = Convert.ToHexString(SHA256.HashData(bytes)), page_count = document.NumberOfPages, page,
+        var data = new { path, bytes = bytes.Length, sha256, page_count = document.NumberOfPages, page,
             width_points = source.Width, height_points = source.Height, text = text.Substring(textOffset, count), text_offset = textOffset,
             next_text_offset = textOffset + count < text.Length ? (int?)(textOffset + count) : null,
             next_page = page < document.NumberOfPages ? (int?)(page + 1) : null,

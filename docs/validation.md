@@ -51,7 +51,7 @@ On Windows with installed AutoCAD, use a separate test DWG only:
 `.github/workflows/release.yml` builds Windows installers through `scripts/build-installer.ps1`:
 
 1. Repeats CI checks on the release commit.
-2. Downloads/checks official Codex 0.169.1 (`scripts/prepare-codex.ps1`).
+2. Publishes the framework-dependent x64 host and client and checks for unwanted embedded runtimes.
 3. Compiles with Inno Setup 6.3 or newer.
 4. Verifies every payload file against its manifest.
 5. Writes `validation.json` and `SHA256SUMS.txt`.

@@ -327,25 +327,73 @@ internal static class DrawingInsight
     }
 
     /// <summary>Outline of a DWG on disk that is not open in AutoCAD, read into a separate database.</summary>
-    public static object InspectFile(string path, CancellationToken ct, JsonElement options = default)
+    private static void LoadReference(Database db, string path, out FileInfo info, out bool open, out bool dxf)
     {
         // Local and mapped drives only: opening \\host\share makes Windows authenticate to whatever host a text names.
         if (!Path.IsPathFullyQualified(path) || path.StartsWith(@"\\", StringComparison.Ordinal) || path.StartsWith("//", StringComparison.Ordinal)
             || !(path.EndsWith(".dwg", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".dxf", StringComparison.OrdinalIgnoreCase)))
             throw new CadFault("INVALID_PATH", "path must be an absolute .dwg/.dxf path on a local or mapped drive; network and device paths are refused");
         path = Path.GetFullPath(path);
-        var info = new FileInfo(path);
+        info = new FileInfo(path);
         if (!info.Exists) throw new CadFault("FILE_NOT_FOUND", path);
         // The file is read on the AutoCAD thread, which cannot be interrupted meanwhile.
         if (info.Length > 200L * 1024 * 1024) throw new CadFault("FILE_TOO_LARGE", "cad_file_inspect reads drawings up to 200 MB; open larger ones in AutoCAD");
-        bool open = false;
+        open = false;
         foreach (Autodesk.AutoCAD.ApplicationServices.Document document in Autodesk.AutoCAD.ApplicationServices.Core.Application.DocumentManager)
             try { open |= Path.IsPathFullyQualified(document.Name) && string.Equals(Path.GetFullPath(document.Name), path, StringComparison.OrdinalIgnoreCase); }
             catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException) { }
-        using var db = new Database(false, true);
-        bool dxf = path.EndsWith(".dxf", StringComparison.OrdinalIgnoreCase);
+        dxf = path.EndsWith(".dxf", StringComparison.OrdinalIgnoreCase);
         try { if (dxf) db.DxfIn(path, null); else { db.ReadDwgFile(path, FileOpenMode.OpenForReadAndAllShare, true, ""); db.CloseInput(true); } }
         catch (Autodesk.AutoCAD.Runtime.Exception error) { throw new CadFault("DWG_READ_FAILED", error.ErrorStatus + ": " + error.Message); }
+    }
+
+    public static DrawingSample Sample(string path, CancellationToken ct)
+    {
+        using var db = new Database(false, true);
+        LoadReference(db, path, out _, out _, out _);
+        using var tr = db.TransactionManager.StartOpenCloseTransaction();
+        var entities = new List<DrawingItem>();
+        var unsupported = new Dictionary<string, int>();
+        int values = 0, count = 0;
+        foreach (var (space, _) in Spaces(db, tr, "model", null))
+        foreach (ObjectId id in (BlockTableRecord)tr.GetObject(space, OpenMode.ForRead))
+        {
+            ct.ThrowIfCancellationRequested();
+            if (id.IsErased || tr.GetObject(id, OpenMode.ForRead) is not Entity entity) continue;
+            if (++count > DrawingDiff.MaximumEntities) throw new CadFault("DIFF_LIMIT", "Model exceeds 20000 entities");
+            string handle = entity.Handle.ToString(), layer = entity.Layer;
+            DrawingItem? item = entity switch
+            {
+                Line l => new(handle, "LINE", layer, [.. l.StartPoint.ToArray(), .. l.EndPoint.ToArray()]),
+                Circle c => new(handle, "CIRCLE", layer, [.. c.Center.ToArray(), c.Radius, .. c.Normal.ToArray()]),
+                Arc a => new(handle, "ARC", layer, [.. a.Center.ToArray(), .. a.StartPoint.ToArray(), .. a.EndPoint.ToArray(), .. a.Normal.ToArray()]),
+                MText m => new(handle, "MTEXT", layer,
+                    [.. m.Location.ToArray(), m.TextHeight, m.Rotation, .. m.Normal.ToArray()], m.Contents),
+                DBText t when t.GetType() == typeof(DBText) => new(handle, "TEXT", layer,
+                    [.. t.Position.ToArray(), t.Height, t.Rotation, .. t.Normal.ToArray()], t.TextString),
+                Polyline p when p.NumberOfVertices <= 10000 => new(handle, "LWPOLYLINE", layer,
+                    [p.Closed ? 1 : 0, .. p.Normal.ToArray(), .. Enumerable.Range(0, p.NumberOfVertices)
+                        .SelectMany(i => p.GetPoint3dAt(i).ToArray().Append(p.GetBulgeAt(i)))]),
+                _ => null
+            };
+            if (item is null)
+            {
+                string type = entity.GetRXClass().DxfName;
+                unsupported[type] = unsupported.GetValueOrDefault(type) + 1;
+                continue;
+            }
+            values += item.Shape.Length + (item.Text?.Length ?? 0);
+            if (values > DrawingDiff.MaximumValues) throw new CadFault("DIFF_LIMIT", "Model geometry exceeds comparison budget");
+            entities.Add(item);
+        }
+        return new((int)db.Insunits, entities.ToArray(), unsupported);
+    }
+
+    public static object InspectFile(string path, CancellationToken ct, JsonElement options = default)
+    {
+        using var db = new Database(false, true);
+        LoadReference(db, path, out var info, out bool open, out bool dxf);
+        path = info.FullName;
         using var tr = db.TransactionManager.StartOpenCloseTransaction();
         var outline = Outline(db, tr, Path.GetFileName(path), ct);
         if (options.ValueKind != JsonValueKind.Object) options = Wire.Element(new { });

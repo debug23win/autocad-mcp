@@ -6,6 +6,32 @@ namespace CadMcp.Tests;
 
 public sealed class ResultArchivePagingTests
 {
+    [Fact]
+    public void Rotation_preserves_unrelated_json_files()
+    {
+        using var folder = new TempFolder();
+        var archive = new ResultArchive(folder.Path);
+        string notes = folder.File("notes.json");
+        File.WriteAllText(notes, "{}");
+        File.SetLastWriteTimeUtc(notes, DateTime.UtcNow.AddDays(-1));
+        for (int i = 0; i < 65; i++) archive.Put("s", "d", i, new { i });
+        Assert.True(File.Exists(notes));
+        Assert.Equal(65, Directory.GetFiles(folder.Path, "*.json").Length);
+    }
+
+    [Theory]
+    [InlineData("null")]
+    [InlineData("{")]
+    [InlineData("{}")]
+    public void Damaged_archive_returns_a_specific_fault(string damaged)
+    {
+        using var folder = new TempFolder();
+        var archive = new ResultArchive(folder.Path);
+        string id = archive.Put("s", "d", 1, new { ok = true });
+        File.WriteAllText(folder.File(id + ".json"), damaged);
+        Assert.Equal("ARCHIVE_CORRUPT", Assert.Throws<CadFault>(() => archive.Read(id, "s", "d", 0, 100)).Code);
+    }
+
     [Theory]
     [InlineData(4096)]
     [InlineData(32001)]

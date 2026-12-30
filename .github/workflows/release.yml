@@ -17,7 +17,6 @@ on:
       - Directory.Build.props
       - installer/**
       - scripts/build-installer.ps1
-      - scripts/prepare-codex.ps1
 
 permissions:
   contents: read
@@ -80,11 +79,6 @@ jobs:
           dotnet run --project tests/CadMcp.ChatPanelProbe/CadMcp.ChatPanelProbe.csproj -c Release --no-build -- --native-theme-only
           if ($LASTEXITCODE -ne 0) { throw 'Native WPF theme and saved-selection checks failed' }
 
-      - name: Official Codex (pinned checksums)
-        shell: pwsh
-        run: ./scripts/prepare-codex.ps1 -Destination "$env:RUNNER_TEMP/codex"
-
-      # The installer script and its text files are UTF-8 without a byte order mark, which Inno Setup reads from 6.3.
       - name: Inno Setup 6.3 or later
         shell: pwsh
         run: |
@@ -114,7 +108,7 @@ jobs:
       - name: Installer
         shell: pwsh
         run: |
-          ./scripts/build-installer.ps1 -IsccPath $env:ISCC -AutoCADDir $env:AUTOCAD_DIR -CodexDir "$env:RUNNER_TEMP/codex" `
+          ./scripts/build-installer.ps1 -IsccPath $env:ISCC -AutoCADDir $env:AUTOCAD_DIR `
             -StageRoot "$env:RUNNER_TEMP/stage" -InstallerOutput "$env:RUNNER_TEMP/release" `
             -PublishPackageCache "$env:GITHUB_WORKSPACE/.runtime/packages" -DotNet2027 dotnet
 
@@ -145,7 +139,7 @@ jobs:
             build = [ordered]@{
               workflow_run = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
               runner = "$env:ImageOS $env:ImageVersion"
-              codex = (Get-Content -LiteralPath installer/codex-assets.json -Raw | ConvertFrom-Json).version
+              codex = 'external'
               inno_setup = $env:ISCC_VERSION
             }
             limits = @(
@@ -162,7 +156,7 @@ jobs:
             )
           }
           $validation | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $release 'validation.json') -Encoding utf8NoBOM
-          $sums = foreach ($file in @($name, 'validation.json')) { (Get-FileHash -LiteralPath (Join-Path $release $file) -Algorithm SHA256).Hash.ToLowerInvariant() + '  ' + $file }
+          $sums = foreach ($file in @($name, "CAD-MCP-$env:VERSION-plugin.zip", 'validation.json')) { (Get-FileHash -LiteralPath (Join-Path $release $file) -Algorithm SHA256).Hash.ToLowerInvariant() + '  ' + $file }
           Set-Content -LiteralPath (Join-Path $release 'SHA256SUMS.txt') -Value $sums -Encoding ascii
           Get-Content -LiteralPath (Join-Path $release 'validation.json')
 
@@ -171,6 +165,7 @@ jobs:
           name: CAD-MCP-${{ steps.version.outputs.version }}
           path: |
             ${{ runner.temp }}/release/*.exe
+            ${{ runner.temp }}/release/*.zip
             ${{ runner.temp }}/release/validation.json
             ${{ runner.temp }}/release/SHA256SUMS.txt
           if-no-files-found: error
@@ -204,8 +199,8 @@ jobs:
           if (!$section.Success) { throw "CHANGELOG.md has no section for $env:VERSION" }
           $name = "CAD-MCP-2025-2027-$env:VERSION-Setup.exe"
           $run = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
-          $install = "## Установка`n`nСкачайте ``$name``, сохраните чертежи и закройте AutoCAD, затем запустите установщик. Контрольные суммы — в ``SHA256SUMS.txt``, итоги проверок — в ``validation.json``. Установщик собран GitHub Actions из коммита $env:GITHUB_SHA ($run)."
+          $install = "## Установка`n`nТребуется .NET Desktop Runtime x64 8 или 10. Используется уже установленный Codex CLI. Для ручной установки доступен ZIP (см. INSTALL.txt). Скачайте ``$name``, сохраните чертежи и закройте AutoCAD, затем запустите установщик. Контрольные суммы — в ``SHA256SUMS.txt``, итоги проверок — в ``validation.json``. Установщик собран GitHub Actions из коммита $env:GITHUB_SHA ($run)."
           $notes = Join-Path $env:RUNNER_TEMP 'release-notes.md'
           Set-Content -LiteralPath $notes -Value ($section.Groups[1].Value.Trim() + "`n`n" + $install) -Encoding utf8NoBOM
-          gh release create "v$env:VERSION" "release/$name" release/validation.json release/SHA256SUMS.txt --target $env:GITHUB_SHA --prerelease --title "CAD MCP $env:VERSION" --notes-file $notes
+          gh release create "v$env:VERSION" "release/$name" "release/CAD-MCP-$env:VERSION-plugin.zip" release/validation.json release/SHA256SUMS.txt --target $env:GITHUB_SHA --prerelease --title "CAD MCP $env:VERSION" --notes-file $notes
           if ($LASTEXITCODE -ne 0) { throw 'Release creation failed' }

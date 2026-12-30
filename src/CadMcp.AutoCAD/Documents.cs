@@ -38,6 +38,8 @@ internal sealed class DocumentState(Database database)
     public string? TableError { get; set; }
     public bool HistoryCommand { get; set; }
     public long ReadSideEffectEvents { get; set; }
+    // Changes to definitions, attributes and styles can affect many otherwise untouched rows.
+    public long LastDependentRevision { get; set; }
     public long ChangeLogFailures { get; set; }
     public object? LastRevisionEvent { get; set; }
     public string? LastChangeLogError { get; set; }
@@ -129,6 +131,9 @@ internal sealed class Documents : IDisposable
                     var layer = (changed as Entity)?.LayerId ?? ObjectId.Null;
                     // An object copied in from another drawing still points at that drawing's layer until it is remapped.
                     bool foreign = !layer.IsNull && layer.Database is { } owner && owner.UnmanagedObject != db.UnmanagedObject;
+                    if (foreign || changed.Handle.Value==0 || changed is not (Line or Circle or Arc or Polyline or DBText or MText or DBPoint)
+                        || changed is AttributeReference or AttributeDefinition || changed.OwnerId!=db.CurrentSpaceId)
+                        state.LastDependentRevision=state.Revision;
                     state.Record(changed.Handle.Value, kind, DxfName(changed), foreign ? ObjectId.Null : layer, foreign ? ((Entity)changed).Layer : null, changed is Entity);
                 }
                 catch (System.Exception error) { state.ChangeLogFailures++; state.LastChangeLogError = error.Message; System.Diagnostics.Trace.WriteLine("CAD MCP change log: " + error.Message); }

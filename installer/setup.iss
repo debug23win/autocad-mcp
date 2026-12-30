@@ -7,7 +7,7 @@
 [Setup]
 AppId={{D076FE88-E0A5-4EAD-98E8-A92B21D56D13}
 AppName={cm:ProductName}
-AppVersion=0.11.16-preview
+AppVersion=0.12.0-preview
 AppPublisher=CAD MCP contributors
 AppPublisherURL=https://github.com/debug23win/autocad-mcp
 DefaultDirName={userappdata}\Autodesk\ApplicationPlugins\CadMcp.AutoCAD2025.bundle
@@ -19,8 +19,8 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 OutputDir={#OutputDir}
-OutputBaseFilename=CAD-MCP-2025-2027-0.11.16-preview-Setup
-Compression=lzma2/fast
+OutputBaseFilename=CAD-MCP-2025-2027-0.12.0-preview-Setup
+Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
 SetupLogging=yes
@@ -47,8 +47,6 @@ russian.ConnectingCode=Подключение к Claude Code...
 english.ConnectingCode=Connecting to Claude Code...
 russian.Instructions=Инструкция
 english.Instructions=Instructions
-russian.SignIn=Вход в Codex
-english.SignIn=Sign in to Codex
 russian.StopBroker=Остановить MCP broker
 english.StopBroker=Stop MCP broker
 russian.Repository=Репозиторий проекта
@@ -57,7 +55,7 @@ russian.Uninstall=Удалить CAD MCP
 english.Uninstall=Uninstall CAD MCP
 
 [Files]
-Source: "{#PayloadDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#PayloadDir}\*"; Excludes: "*.pdb"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Tasks]
 Name: "claudedesktop"; Description: "{cm:ClaudeDesktop}"; Flags: unchecked
@@ -72,7 +70,6 @@ Filename: "{app}\Contents\Host\CadMcp.Host.exe"; Parameters: "--unregister-clien
 
 [Icons]
 Name: "{group}\{cm:Instructions}"; Filename: "{app}\INSTALL.txt"
-Name: "{group}\{cm:SignIn}"; Filename: "{app}\Contents\Tools\Codex\bin\codex.exe"; Parameters: "login"
 Name: "{group}\{cm:StopBroker}"; Filename: "{app}\Contents\Host\CadMcp.Host.exe"; Parameters: "--stop-broker"
 Name: "{group}\{cm:Repository}"; Filename: "https://github.com/debug23win/autocad-mcp"
 Name: "{group}\{cm:Uninstall}"; Filename: "{uninstallexe}"

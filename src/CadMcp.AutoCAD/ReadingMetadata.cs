@@ -65,7 +65,7 @@ internal static class ReadingMetadata
     }
     private static string[] FrozenLayerHandles(Viewport v){using var ids=v.GetFrozenLayers();return ids.Cast<ObjectId>().Take(256).Select(id=>id.Handle.ToString()).ToArray();}
     public static object DimensionStyle(DimStyleTableRecord s)=>new{name=s.Name,measurement_factor=s.Dimlfac,drawing_scale=s.Dimscale,
-        linear_units=s.Dimlunit,linear_precision=s.Dimdec,rounding=s.Dimrnd,decimal_separator=s.Dimdsep.ToString(),
+        paper_height=s.Dimtxt,tick_length=2*s.Dimtsz,extension=s.Dimdle,linear_units=s.Dimlunit,linear_precision=s.Dimdec,rounding=s.Dimrnd,decimal_separator=s.Dimdsep.ToString(),
         primary_postfix=s.Dimpost,alternate_enabled=s.Dimalt,alternate_factor=s.Dimaltf,alternate_precision=s.Dimaltd,
         alternate_postfix=s.Dimapost,angular_units=s.Dimaunit,angular_precision=s.Dimadec,
         tolerance=s.Dimtol,limits=s.Dimlim,tolerance_upper=s.Dimtp,tolerance_lower=s.Dimtm,zero_suppression=s.Dimzin};

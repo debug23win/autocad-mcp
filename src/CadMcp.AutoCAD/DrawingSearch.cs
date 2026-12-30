@@ -8,6 +8,125 @@ namespace CadMcp.AutoCAD;
 
 internal static class DrawingSearch
 {
+    // Only accessed on AutoCAD's main thread. No transaction objects survive a page.
+    private sealed record Roots(long Revision, ObjectId[] Ids);
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Document,Roots> IndexRoots = new();
+
+    private sealed record Parts(long Revision,string Handle,AssemblyInventory.Row[] Rows,bool External);
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Document,Parts> Inventories=new();
+
+    public static object Inventory(Document doc,Transaction tr,long revision,BlockReference root,JsonElement options,CancellationToken ct)
+    {
+        int offset=options.Number("offset",0),limit=options.Number("limit",200);
+        if(offset<0 || limit is <1 or >500)throw new CadFault("INVALID_PAGE","offset >= 0, limit 1..500");
+        static long Copies(BlockReference b)=>b is MInsertBlock m?checked((long)m.Rows*m.Columns):1;
+        if(!Inventories.TryGetValue(doc,out var cache) || cache.Revision!=revision || cache.Handle!=root.Handle.ToString())
+        {
+            var parts=new Dictionary<string,AssemblyInventory.Part>();
+            var stack=new Stack<ObjectId>();
+            var seen=new HashSet<ObjectId>();
+            stack.Push(root.BlockTableRecord);
+            int visited=0;
+            while(stack.TryPop(out var key))
+            {
+                ct.ThrowIfCancellationRequested();
+                if(!seen.Add(key))continue;
+                var definition=(BlockTableRecord)tr.GetObject(key,OpenMode.ForRead);
+                var children=new Dictionary<string,long>();
+                int entities=0;
+                if(!definition.IsFromExternalReference)
+                    foreach(ObjectId id in definition)
+                    {
+                        ct.ThrowIfCancellationRequested();
+                        if(++visited>500000)throw new CadFault("ASSEMBLY_LIMIT","Over 500000 direct entities, select a smaller subassembly");
+                        if(id.IsErased)continue;
+                        if(tr.GetObject(id,OpenMode.ForRead) is BlockReference b && b is not Table)
+                        {
+                            var child=b.BlockTableRecord;
+                            var handle=child.Handle.ToString();
+                            if(!children.ContainsKey(handle))stack.Push(child);
+                            children[handle]=checked(children.GetValueOrDefault(handle)+Copies(b));
+                        }
+                        else entities++;
+                    }
+                string k=key.Handle.ToString();
+                parts.Add(k,new(k,definition.Name,definition.IsFromExternalReference,entities,children));
+            }
+            var rows=AssemblyInventory.Count(root.BlockTableRecord.Handle.ToString(),Copies(root),parts,ct);
+            Inventories.Remove(doc);
+            Inventories.Add(doc,cache=new(revision,root.Handle.ToString(),rows,rows.Any(x=>x.External)));
+        }
+        var page=cache.Rows.Skip(offset).Take(limit).ToArray();
+        return new {root=cache.Handle,revision,definitions=cache.Rows.Length,rows=page,
+            next_offset=offset+page.Length<cache.Rows.Length?(int?)(offset+page.Length):null,complete=!cache.External,
+            scope="definition instances, including root, external contents omitted; not a physical parts or mass estimate"};
+    }
+
+    public static object IndexDelta(DocumentState state,Transaction tr,long since,CancellationToken ct)
+    {
+        object Fallback(string reason)=>new {complete=false,reason};
+        if(since<Math.Max(state.LastDependentRevision,Math.Max(state.DroppedThrough,state.DatabaseEpochRevision))
+            || since>state.Revision || state.ChangeLogFailures!=0) return Fallback("invalidated_history");
+        var handles=state.ChangesSince(since).Select(c=>c.Handle).Distinct().Take(2001).ToArray();
+        if(handles.Length>2000 || handles.Length==0 && since!=state.Revision) return Fallback("change_window");
+        var rows=new List<JsonElement>();
+        int size=0;
+        foreach(var handle in handles)
+        {
+            ct.ThrowIfCancellationRequested();
+            try
+            {
+                if(!state.Database.TryGetObjectId(new Handle(handle),out var id) || id.IsErased || id.IsEffectivelyErased)continue;
+                if(tr.GetObject(id,OpenMode.ForRead) is not Entity entity || ReadingMetadata.LayoutOf(entity.OwnerId,tr)==null)
+                    return Fallback("complex_owner");
+                var row=Reader.Read(entity,tr,ct:ct);
+                if((size+=row.GetRawText().Length)>2000000)return Fallback("large_delta");
+                rows.Add(row);
+            }
+            catch(System.Exception ex) when(ex is Autodesk.AutoCAD.Runtime.Exception or CadFault or System.Reflection.TargetInvocationException)
+            { return Fallback("requires_full_read"); }
+        }
+        return new {complete=true,since,handles=handles.Select(h=>h.ToString("X")).ToArray(),entities=rows};
+    }
+
+    public static object IndexPage(Document doc, Transaction tr, long revision, int offset, CancellationToken ct)
+    {
+        if (!IndexRoots.TryGetValue(doc,out var roots) || roots.Revision!=revision || offset==0)
+        {
+            var ids=new List<ObjectId>();
+            var table=(BlockTable)tr.GetObject(doc.Database.BlockTableId,OpenMode.ForRead);
+            foreach(ObjectId id in table)
+            {
+                var record=(BlockTableRecord)tr.GetObject(id,OpenMode.ForRead);
+                if(!record.IsLayout) continue;
+                foreach(ObjectId entity in record)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    if(!entity.IsErased) ids.Add(entity);
+                }
+            }
+            IndexRoots.Remove(doc);
+            IndexRoots.Add(doc,roots=new(revision,ids.ToArray()));
+        }
+        if (offset<0 || offset>roots.Ids.Length) throw new CadFault("INVALID_PAGE","Index offset outside document");
+        var rows=new List<JsonElement>();
+        int size=0;
+        while (offset<roots.Ids.Length && rows.Count<250 && size<400000)
+        {
+            ct.ThrowIfCancellationRequested();
+            var entity=(Entity)tr.GetObject(roots.Ids[offset++],OpenMode.ForRead);
+            JsonElement row;
+            try { row=Reader.Read(entity,tr,ct:ct); }
+            catch (System.Exception ex) when (ex is Autodesk.AutoCAD.Runtime.Exception or System.Reflection.TargetInvocationException or CadFault)
+            {
+                row=Wire.Element(new {handle=entity.Handle.ToString(),type=entity.GetType().Name,layer=entity.Layer,access="partial",read_error=ex.GetType().Name});
+            }
+            size+=row.GetRawText().Length;
+            rows.Add(row);
+        }
+        return new {entities=rows,total=roots.Ids.Length,next_offset=offset<roots.Ids.Length?(int?)offset:null};
+    }
+
     public static object Read(Document doc, Transaction tr, JsonElement options, CancellationToken ct)
     {
         string scope = options.Text("scope") ?? "current";
@@ -39,18 +158,6 @@ internal static class DrawingSearch
             var bounds=ReadingMetadata.SearchBounds(selectedViewport,tr)??throw new CadFault("VIEWPORT_PROJECTION_UNSUPPORTED","Viewport search needs a model viewport with an orthographic top view; read target_plane_corners_wcs for other views");
             var viewportBox=Wire.Element(bounds);area=new(new Point3d(EditPlan.Point(viewportBox.GetProperty("min"))),new Point3d(EditPlan.Point(viewportBox.GetProperty("max"))));
         }
-        if (options.TryGetProperty("bounds", out var box))
-        {
-            var min = new Point3d(EditPlan.Point(box.GetProperty("min"))); var max = new Point3d(EditPlan.Point(box.GetProperty("max")));
-            if (min.X > max.X || min.Y > max.Y || min.Z > max.Z) throw new CadFault("INVALID_BOUNDS", "Bounds min must not exceed max");
-            if(area is {} existing)
-            {
-                min=new Point3d(Math.Max(min.X,existing.MinPoint.X),Math.Max(min.Y,existing.MinPoint.Y),Math.Max(min.Z,existing.MinPoint.Z));
-                max=new Point3d(Math.Min(max.X,existing.MaxPoint.X),Math.Min(max.Y,existing.MaxPoint.Y),Math.Min(max.Z,existing.MaxPoint.Z));
-                if(min.X>max.X||min.Y>max.Y||min.Z>max.Z)throw new CadFault("BOUNDS_OUTSIDE_VIEWPORT","Requested bounds do not intersect the selected viewport envelope");
-            }
-            area = new(min, max);
-        }
         if (scope == "view")
         {
             if(!ReferenceEquals(doc,Autodesk.AutoCAD.ApplicationServices.Core.Application.DocumentManager.MdiActiveDocument))throw new CadFault("EDITOR_VIEW_UNAVAILABLE","Use named layout or viewport search for inactive drawings");
@@ -61,6 +168,22 @@ internal static class DrawingSearch
             matrix = Matrix3d.Rotation(-view.ViewTwist, view.ViewDirection, view.Target) * matrix;
             var corners = new[] { new Point3d(view.CenterPoint.X - view.Width / 2, view.CenterPoint.Y - view.Height / 2, 0), new Point3d(view.CenterPoint.X + view.Width / 2, view.CenterPoint.Y - view.Height / 2, 0), new Point3d(view.CenterPoint.X + view.Width / 2, view.CenterPoint.Y + view.Height / 2, 0), new Point3d(view.CenterPoint.X - view.Width / 2, view.CenterPoint.Y + view.Height / 2, 0) }.Select(p => p.TransformBy(matrix)).ToArray();
             area = new(new Point3d(corners.Min(p => p.X), corners.Min(p => p.Y), -1e100), new Point3d(corners.Max(p => p.X), corners.Max(p => p.Y), 1e100));
+        }
+        // Intersect explicit WCS bounds with either view envelope before walking entities.
+        if (options.TryGetProperty("bounds", out var box))
+        {
+            var min = new Point3d(EditPlan.Point(box.GetProperty("min"))); var max = new Point3d(EditPlan.Point(box.GetProperty("max")));
+            if (min.X > max.X || min.Y > max.Y || min.Z > max.Z) throw new CadFault("INVALID_BOUNDS", "Bounds min must not exceed max");
+            if(area is {} existing)
+            {
+                min=new Point3d(Math.Max(min.X,existing.MinPoint.X),Math.Max(min.Y,existing.MinPoint.Y),Math.Max(min.Z,existing.MinPoint.Z));
+                max=new Point3d(Math.Min(max.X,existing.MaxPoint.X),Math.Min(max.Y,existing.MaxPoint.Y),Math.Min(max.Z,existing.MaxPoint.Z));
+                if (min.X > max.X || min.Y > max.Y || min.Z > max.Z)
+                    throw scope == "view"
+                        ? new CadFault("BOUNDS_OUTSIDE_VIEW", "Requested bounds do not intersect the current view envelope")
+                        : new CadFault("BOUNDS_OUTSIDE_VIEWPORT", "Requested bounds do not intersect the selected viewport envelope");
+            }
+            area = new(min, max);
         }
         string? layer = options.Text("layer"), type = options.Text("type"), text = options.Text("text");
         var page = new List<JsonElement>(); int matched = 0, visited = 0, chars = 0, unknownBounds = 0; bool more = false;
@@ -190,7 +313,7 @@ internal static class DrawingSearch
             }
             if (more) break;
         }
-        return new { entities = page, scope, visited, bounds_unavailable_excluded=unknownBounds,pagination = new { next_offset = more ? (int?)(offset + page.Count) : null }, expanded_blocks = expand,
+        return new { entities = page, scope, visited, bounds_unavailable_excluded=unknownBounds,pagination = new { offset, next_offset = more ? (int?)(offset + page.Count) : null }, expanded_blocks = expand,
             limitations = new[] { "depth_bounded", "view_filter_is_conservative_wcs_envelope", "bounded_search_excludes_entities_without_extents_use_unbounded_scope_for_those", "special_properties_require_vendor_adapter" } };
     }
 }

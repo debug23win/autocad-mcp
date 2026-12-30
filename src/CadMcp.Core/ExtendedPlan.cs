@@ -21,6 +21,7 @@ public static class ExtendedPlan
         ["civil_network_create"]="name parts_list_handle parts_list surface_handle alignment_handle",
         ["civil_network_add_pipe"]="handle family_handle size_handle family size start end apply_rules",
         ["civil_network_add_structure"]="handle family_handle size_handle family size position rotation_deg apply_rules",
+        ["civil_corridor_rebuild"]="handle",
         ["civil_set"]="handle properties",
         ["map_coordinate_system"]="code force",
         ["map_od_table"]="name description fields",
@@ -67,6 +68,7 @@ public static class ExtendedPlan
             case "civil_network_create":Require("name");OneOf("parts_list_handle","parts_list");break;
             case "civil_network_add_pipe":Require("handle","start","end");OneOf("family_handle","family");OneOf("size_handle","size");break;
             case "civil_network_add_structure":Require("handle","position");OneOf("family_handle","family");OneOf("size_handle","size");break;
+            case "civil_corridor_rebuild":Require("handle");break;
             case "civil_set":Require("handle","properties");break;
             case "map_coordinate_system":Require("code");break;
             case "map_od_table":Require("name","fields");break;

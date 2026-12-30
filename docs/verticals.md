@@ -1,5 +1,7 @@
 # Civil 3D and Map 3D
 
+To inspect a Civil corridor, use `cad_vertical_catalog` → `civil3d.corridors` and pass a corridor handle to `cad_vertical_get`. Inspect baselines, station ranges and regions. For sections, follow alignment → sample line group → sample line → section. The group reports existing material lists and station cut/fill observations under `earthwork` when the vendor methods are available. Totals use the last cumulative volumes. Check the units and whether the source was rebuilt. Missing API members, missing results and incomplete rows cannot establish a zero quantity. These paths require live Civil 3D validation.
+
 `cad_vertical_catalog` calls the running vertical product's API and reports availability. Civil catalogs surfaces, alignments, profiles, pipe networks, sites, styles (alignment/profile/surface/pipe/structure/etc.), label sets, and parts lists with families/sizes. `cad_vertical_get` reads handle-based object properties, child profiles/network parts, and surface statistics (point/triangle counts, elevation range); surfaces can sample 1–100 WCS points. Vertical reads do not activate drawing tabs.
 
 ## Civil 3D editing

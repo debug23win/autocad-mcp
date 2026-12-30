@@ -228,16 +228,81 @@ public sealed partial class CadBenchmark
             Number("DXF line actual length", 100, entities.Single(e => e.Text("type") == "Line").GetProperty("length").GetDouble()); Number("DXF circle actual radius", 10, entities.Single(e => e.Text("type") == "Circle").GetProperty("radius").GetDouble());
             Is("DXF inspection did not alter source", hash.SequenceEqual(SHA256.HashData(File.ReadAllBytes(path))), path);
         }
-        private async Task PublishCase(CancellationToken ct)
+        private async Task IndexCase(string tool,CancellationToken ct)
+        {
+            string Id()=>Guid.NewGuid().ToString("N");
+            var sync=await Tool("cad_db_sync",new {operation_id=Id()},ct);
+            Is("complete SQLite generation",sync.Text("state")=="completed" && sync.Number("total",0)>0,sync);
+            if(tool=="cad_db_sync")return;
+            if(tool=="cad_db_status")
+            {
+                var state=await Tool(tool,new{},ct);
+                Is("current revision",!state.GetProperty("stale").GetBoolean(),state);return;
+            }
+            if(tool is "cad_db_snapshot" or "cad_db_diff")
+            {
+                var name=Id();
+                var snapshot=await Tool("cad_db_snapshot",new {name,operation_id=Id()},ct,allowIncomplete:true);
+                Is("named snapshot",snapshot.Text("name")==name,snapshot);
+                if(tool=="cad_db_diff")
+                {
+                    var diff=await Tool(tool,new {before=name},ct);
+                    Number("no changes to self",0,diff.GetProperty("result").GetProperty("changes").GetProperty("rows").GetArrayLength());
+                }
+                return;
+            }
+            if(tool=="cad_standard_check")
+            {
+                var report=await Tool(tool,new {rules_json="""{"version":"bench","layers":["__missing__"]}"""},ct,allowIncomplete:true);
+                Is("disallowed fixture layers",report.GetProperty("result").Number("errors",0)>0,report);
+                return;
+            }
+            var read=await Tool(tool,new {filter_json=JsonSerializer.Serialize(new {handle=Extra("line")})},ct);
+            var row=read.GetProperty("result").GetProperty("rows").EnumerateArray().Single();
+            Number("indexed line length",100,row.GetProperty("length").GetDouble());
+        }
+
+        private async Task RecipeCase(string tool,CancellationToken ct)
+        {
+            string Id()=>Guid.NewGuid().ToString("N");
+            string name=Id();
+            const string ops="""[{"op":"circle","id":"ring","center":[30000,10000],"radius":8}]""";
+            const string checks="""{"checks":[{"target":"ring","property":"radius","expected":8}]}""";
+            if(tool=="cad_job")
+            {
+                var steps_json="[{\"operations\":"+ops+",\"expectations\":"+checks+"}]";
+                var created=await Tool(tool,new {operation_id=Id(),name,action="create",steps_json,step=0},ct);
+                Number("one pending step",1,created.Number("total",0));return;
+            }
+            if(tool=="cad_knowledge_search")
+            {
+                var found=await Tool(tool,new {query=name},ct,allowIncomplete:true);
+                Number("no invented solutions",0,found.GetProperty("matches").GetArrayLength());return;
+            }
+            await Tool("cad_recipe_save",new {operation_id=Id(),name,operations_json=ops},ct);
+            var plan=await Tool("cad_recipe",new {name},ct);
+            var operations_json=plan.Text("operations_json");
+            var preview=await Tool("cad_edit_preview",new {operations_json,expectations_json=checks},ct);
+            var edited=await Mutate("cad_edit",new {operations_json,expectations_json=checks,preview_hash=preview.Text("plan_hash")},ct);
+            var record=await Tool(tool,new {operation_id=Id(),name,edit_id=edited.Text("operation_id")},ct);
+            Is("verified recipe",record.Number("passed",0)>0,record);
+        }
+
+        private async Task PublishCase(CancellationToken ct,bool review=false)
         {
             await EnsureSheet(ct, configure: true);
             // A test sheet must contain actual content before publication.
             await Edit([new { op = "line", start = new[] { 10, 10 }, end = new[] { 110, 10 }, layout = sheet }], ct);
-            string folder = Path.Combine(fullRoot!, "published");
+            string folder = Path.Combine(fullRoot!, review?"reviewed":"published");
             Directory.CreateDirectory(folder);
             JsonElement result;
             try { result = await Mutate("cad_publish", new { output_folder = folder, layouts_json = JsonSerializer.Serialize(new[] { sheet }) }, ct); }
             catch (Fault fault) when (fault.Code is "PLOT_DEVICE_UNAVAILABLE" or "PLOT_MEDIA_UNAVAILABLE" or "PLOT_DEVICE_NOT_FOUND") { throw new Fault(fault.Code, fault.Message, skipped: true); }
+            if(review)
+            {
+                var page=await Tool("cad_pdf_review",new {publish_id=result.Text("operation_id"),layout=sheet},ct,allowIncomplete:true);
+                Is("receipt and PNG",page.GetProperty("hash_verified").GetBoolean() && page.GetProperty("mcp_images")[0].GetProperty("valid_png_header").GetBoolean(),page);
+            }
             string[] pdfs = Directory.GetFiles(folder, "*.pdf"); Number("one actual published sheet", 1, pdfs.Length);
             var verified = Wire.Element(PdfVerification.Check(pdfs[0], 1));
             Is("published PDF has page content", verified.GetProperty("warnings").GetArrayLength() == 0, verified);

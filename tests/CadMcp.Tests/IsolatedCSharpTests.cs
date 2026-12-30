@@ -41,7 +41,12 @@ public sealed class IsolatedCSharpTests
         using var folder = new TempFolder(); var job = Job(folder);
         var result = await job.RunAsync(Start(mode), default);
         Assert.False(result.Success); Assert.Equal(code, result.Error!.Code); Assert.True(result.ChildOutcomeUnknown);
-        if (mode.Contains("crash")) Assert.Equal("0xC0000005", result.ExitCodeHex);
+        // Unix wait status retains only the low eight bits of the fixture's Windows exit code.
+        if (mode.Contains("crash"))
+        {
+            Assert.Equal(OperatingSystem.IsWindows() ? "0xC0000005" : "0x00000005", result.ExitCodeHex);
+            Assert.Equal("0xC0000005", (result with { ExitCode = unchecked((int)0xC0000005) }).ExitCodeHex);
+        }
         Assert.True(File.Exists(job.FilePath("phase.json"))); Assert.True(File.Exists(job.FilePath("request.json")));
     }
     [Fact]

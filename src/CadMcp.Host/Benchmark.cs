@@ -99,12 +99,17 @@ internal static class Benchmark
         if (value.TryGetProperty("attributes_truncated", out var attributes) && attributes.ValueKind == JsonValueKind.True) return "attribute rows reached max_rows";
         if (value.TryGetProperty("layer_count", out var layerCount) && value.TryGetProperty("layers", out var layers) && layers.ValueKind == JsonValueKind.Array
             && layerCount.TryGetInt32(out int count) && count > layers.GetArrayLength()) return "the outline lists only the first " + layers.GetArrayLength() + " of " + count + " layers";
-        if (value.TryGetProperty("result", out var result) && result.ValueKind == JsonValueKind.Object)
+        static bool HasOffset(JsonElement obj) => obj.TryGetProperty("offset", out var offset)
+            && offset.ValueKind == JsonValueKind.Number && offset.GetDouble() > 0;
+        static bool HasNext(JsonElement obj) => obj.TryGetProperty("next_offset", out var next) && next.ValueKind == JsonValueKind.Number;
+        if (HasNext(value) || HasOffset(value)) return "the result covers only a page";
+        if (value.TryGetProperty("pagination", out var page) && page.ValueKind == JsonValueKind.Object)
         {
-            if (result.TryGetProperty("pagination", out var page) && page.ValueKind == JsonValueKind.Object && page.TryGetProperty("next_offset", out var next) && next.ValueKind == JsonValueKind.Number)
-                return "the search has more pages; raise limit in its options";
-            return Incomplete(result);
+            if (HasOffset(page)) return "the search skipped earlier results";
+            if (HasNext(page)) return "the search has more pages; raise limit in its options";
         }
+        if (value.TryGetProperty("result", out var result) && result.ValueKind == JsonValueKind.Object)
+            return Incomplete(result);
         return null;
     }
 

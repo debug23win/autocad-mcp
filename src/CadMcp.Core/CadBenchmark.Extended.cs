@@ -224,6 +224,54 @@ public static class CadMcpScript {
                 case "cad_pdf_read":
                 { var d = await Tool(tool, new { path = referencePdf, page = 1, max_chars = 12, render = true }, ct); Number("PDF pages", 2, d.GetProperty("page_count").GetDouble()); Is("actual PDF text page", d.Text("text") == "BENCHMARK PD", d); Is("actual page image", d.GetProperty("mcp_images")[0].GetProperty("valid_png_header").GetBoolean() && !d.TryGetProperty("render_error", out _), d); var second = await Tool(tool, new { path = referencePdf, page = 2, render = false }, ct); Is("second PDF page", second.Text("text")!.Contains("PAGE TWO 456", StringComparison.Ordinal), second); break; }
                 case "cad_web_download": await DownloadCase(ct); break;
+                case "cad_find":
+                {
+                    var found=await Tool(tool,new {query="скругли угол"},ct);
+                    Is("Russian action match",found.GetProperty("matches")[0].Text("op")=="fillet",found);
+                    break;
+                }
+                case "cad_db_sync": case "cad_db_status": case "cad_db_snapshot": case "cad_db_diff":
+                case "cad_db_query": case "cad_db_aggregate": case "cad_standard_check":
+                    await IndexCase(tool,ct);break;
+                case "cad_job": case "cad_knowledge_search": case "cad_knowledge_save":
+                    await RecipeCase(tool,ct);break;
+                case "cad_pdf_review": await PublishCase(ct,true);break;
+                case "cad_recipe":
+                {
+                    var listing = await Tool(tool, new { }, ct, allowIncomplete: true);
+                    Is("recipe inventory", listing.GetProperty("names").ValueKind == JsonValueKind.Array, listing);
+                    break;
+                }
+                case "cad_recipe_save":
+                {
+                    string recipeName = Guid.NewGuid().ToString("N");
+                    await Tool(tool, new { operation_id = Guid.NewGuid().ToString("N"), name = recipeName,
+                        operations_json = """[{"op":"circle","center":[0,0,0],"radius":{"$param":"r"}}]""", defaults_json = """{"r":5}""" }, ct);
+                    var expanded = await Tool("cad_recipe", new { name = recipeName, parameters_json = """{"r":7}""" }, ct);
+                    var plan = EditPlan.Parse(expanded.Text("operations_json")!);
+                    Number("expanded radius", 7, plan.Single().GetProperty("radius").GetDouble());
+                    break;
+                }
+                case "cad_drawing_diff":
+                {
+                    var diff = await Tool(tool, new { before_path = fixturePath, after_path = fixturePath }, ct, allowIncomplete: true);
+                    Number("saved fixture self comparison", 0, diff.GetProperty("total_changes").GetInt32());
+                    break;
+                }
+                case "cad_dxf_read":
+                case "cad_dxf_write":
+                {
+                    string file = Path.Combine(fullRoot!, tool + ".dxf");
+                    var created = await Call("cad_dxf_write", new { operation_id = Guid.NewGuid().ToString("N"), output_path = file,
+                        operations_json = """[{"op":"circle","center":[10,20],"radius":7}]""" }, ct);
+                    if (created.Error?.Code == "DXF_BACKEND_MISSING")
+                        throw new Fault(created.Error.Code, created.Error.Message, skipped: true);
+                    Success(created);
+                    Is("offline output", File.Exists(file), file);
+                    var read = await Tool("cad_dxf_read", new { path = file }, ct);
+                    Number("offline radius", 7, read.GetProperty("entities")[0].GetProperty("shape")[3].GetDouble());
+                    break;
+                }
                 case "cad_file_inspect": await FileInspectCase(ct); break;
                 case "cad_cancel": await CancelCase(ct); break;
                 case "cad_focus": await FocusCase(ct); break;

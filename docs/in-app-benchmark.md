@@ -49,7 +49,7 @@ Civil/Map and proprietary-proxy positive branches need the appropriate product/o
 
 JSON includes result, mcp_inventory, and mcp_calls with arguments, JSON evidence, and PNG hashes/decoding. Scenario files live in benchmarks/<run_id>/files, apart from the working DWG. CadCalls counts logical runner requests including setup, not extra host/tool-internal service calls.
 
-The [independent matrix](benchmark-tool-matrix.md) defines 49 tools, prerequisites, and verification limits. Protocol tests and real C# payload compilation against official SDK references do not constitute native AutoCAD execution.
+The [independent matrix](benchmark-tool-matrix.md) defines 66 tools, prerequisites, and verification limits. Protocol tests and real C# payload compilation against official SDK references do not constitute native AutoCAD execution.
 
 ## Native crash investigation
 

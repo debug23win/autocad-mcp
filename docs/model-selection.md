@@ -4,7 +4,7 @@ Select Codex, model, and reasoning effort in the panel. Automatic uses the accou
 
 Settings persist with history under `%LOCALAPPDATA%/CadMcp/chat`; old JSON files remain compatible. Changing model/effort creates a new adapter process, resumes the conversation with `thread/resume`, and explicitly supplies model to start/resume/turn and effort to turn. Availability is checked before sending; unavailable models and unsupported effort levels produce clear errors.
 
-The installer bundles official Codex CLI 0.169.1, app-server, exec-server, code-mode-host, Windows tools, and ripgrep in the upstream package structure. A standalone `codex.exe` is insufficient for this version's tools. Archives/binaries are checksum-pinned in `installer/codex-assets.json`; `scripts/prepare-codex.ps1` prepares the verified package. The default desktop-app CLI path migrates to the bundled CLI; explicit custom paths remain unchanged. Update a custom CLI path separately if its model catalog is stale.
+The plugin uses an existing Codex CLI. Leave codex.exe in settings to discover the latest responding local CLI or select its absolute path. Model availability follows that installation and the signed-in account.
 
 Models are not filtered through a hardcoded list: `gpt-6.2-sol`, `gpt-6.2-astra`, and future IDs appear when returned by the official catalog. Effort choices, including `max` and `ultra`, come from each model's metadata. A missing model is reported rather than silently substituted. See the [official Codex models](https://learn.chatgpt.com/docs/models).
 

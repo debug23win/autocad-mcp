@@ -104,6 +104,40 @@ public sealed class AttachmentTests
 
 public sealed class ChatStateTests
 {
+    [Fact]
+    public void Long_localized_transcript_preserves_latest_answer_and_stays_within_budget()
+    {
+        using var root = new TempFolder();
+        var store = new ChatStateStore(root.Path);
+        string answer = new string('я', 100000);
+        store.Save(State() with { Transcript = new string('ю', 500000) + "конец", Messages = [new("assistant", answer)] });
+        Assert.True(new FileInfo(Directory.GetFiles(root.Path, "chat-*.json").Single()).Length <= 3 * 1024 * 1024);
+        var loaded = store.Load()!;
+        Assert.EndsWith("конец", loaded.Transcript);
+        Assert.Equal(answer, Assert.Single(loaded.Messages!).Text);
+    }
+
+    [Fact]
+    public void Oversized_metadata_preserves_the_last_saved_history()
+    {
+        using var root = new TempFolder();
+        var store = new ChatStateStore(root.Path);
+        store.Save(State());
+        Assert.Throws<InvalidDataException>(() => store.Save(State() with { Host = new string('x', 3200000) }));
+        Assert.Equal(State(), store.Load());
+    }
+
+    [Fact]
+    public void Invalid_message_data_falls_back_to_readable_history()
+    {
+        using var root = new TempFolder();
+        File.WriteAllText(root.File($"chat-{Environment.ProcessId}.json"),
+            JsonSerializer.Serialize(State() with { Messages = [null!] }));
+        File.WriteAllText(root.File("chat-backup.json"), JsonSerializer.Serialize(State("backup")));
+        Assert.Equal("backup", new ChatStateStore(root.Path).Load()!.SessionId);
+        Assert.False(ChatStateStore.Valid(State() with { Messages = [new("user", null!)] }));
+    }
+
     private static ChatState State(string session = "retained-session") => new(0, "codex.exe", "claude.exe", "host.exe", "CAD", session, "Сеть ✓", "matching-key");
 
     [Fact]
@@ -124,9 +158,9 @@ public sealed class ChatStateTests
         var store = new ChatStateStore(root.Path);
         var state = new ChatState(0, "desktop.exe", "claude.exe", "host.exe", "CAD", "retained-session", "Сеть ✓", "0|desktop.exe|host.exe|CAD", "alternative-model", "high");
         store.Save(state); Assert.Equal(state, store.Load());
-        var migrated = ChatStateStore.UseBundledCodex(state, "bundled.exe", "desktop.exe");
+        var migrated = ChatStateStore.UseInstalledCodex(state, "bundled.exe", "desktop.exe");
         Assert.True(migrated.SessionId == state.SessionId && migrated.AdapterKey == "0|bundled.exe|host.exe|CAD" && migrated.CodexModel == state.CodexModel, "Upgrade discarded conversation");
-        Assert.Equal("custom.exe", ChatStateStore.UseBundledCodex(state with { CodexExecutable = "custom.exe" }, "bundled.exe", "desktop.exe").CodexExecutable);
+        Assert.Equal("custom.exe", ChatStateStore.UseInstalledCodex(state with { CodexExecutable = "custom.exe" }, "bundled.exe", "desktop.exe").CodexExecutable);
         var legacy = JsonSerializer.Deserialize<ChatState>("""{"Provider":0,"CodexExecutable":"codex.exe","ClaudeExecutable":"claude.exe","Host":"host.exe","Directory":"CAD","SessionId":"legacy","Transcript":"old"}""")!;
         Assert.True(ChatStateStore.Valid(legacy) && legacy.CodexModel is null && legacy.CodexReasoningEffort is null, "Old history incompatible");
     }
@@ -160,7 +194,7 @@ public sealed class ChatStateTests
         Assert.True(ChatStateStore.Valid(selected));
         store.Save(selected);
         Assert.Equal(selected, store.Load());
-        var migrated = ChatStateStore.UseBundledCodex(selected, "bundled.exe", "codex.exe");
+        var migrated = ChatStateStore.UseInstalledCodex(selected, "bundled.exe", "codex.exe");
         Assert.Equal(selected.AdapterKey, migrated.AdapterKey);
         Assert.Equal(selected.SessionId, migrated.SessionId);
         Assert.Equal(selected.PerplexityModel, migrated.PerplexityModel);

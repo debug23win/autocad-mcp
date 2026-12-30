@@ -378,7 +378,7 @@ public sealed class PerplexityProviderTests
         var options = Options with { McpExecutable = TestEnvironment.HostExecutable, McpArguments = ["--broker-pipe", pipe] };
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
         await using var mcp = await PerplexityMcpSession.StartAsync(options, timeout.Token);
-        Assert.Equal(49, mcp.Tools.Count); Assert.Contains("cad_edit_preview", mcp.Instructions);
+        Assert.Equal(66, mcp.Tools.Count); Assert.Contains("cad_edit_preview", mcp.Instructions);
         var result = await mcp.CallAsync("cad_context", Wire.Element(new { session_id = "session-a" }), timeout.Token);
         Assert.False(result.TryGetProperty("isError", out var error) && error.GetBoolean(), result.GetRawText());
         Assert.Equal("owner-a", requests.Last().OwnerId); Assert.Equal("document-a", requests.Last().DocumentId);

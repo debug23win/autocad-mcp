@@ -234,7 +234,7 @@ public abstract class SubscriptionAcpProvider : IChatProvider
 internal static class SubscriptionAcpProtocol
 {
     private const string CadPrefix = "mcp__cad__";
-    private static readonly HashSet<string> CadTools = CadOperations.ReadOnly.Concat(CadOperations.WorkerOperations).Concat(CadOperations.HostTools).ToHashSet(StringComparer.Ordinal);
+    private static readonly HashSet<string> CadTools = CadOperations.ReadOnly.Concat(CadOperations.WorkerOperations).Concat(CadOperations.HostTools).Concat(CadOperations.HostWrites).ToHashSet(StringComparer.Ordinal);
 
     internal static string? CurrentModel(JsonElement session)
     {

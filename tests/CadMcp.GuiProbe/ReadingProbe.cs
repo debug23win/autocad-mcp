@@ -31,6 +31,7 @@ public static class ReadingProbe
         try
         {
             string path=Path.Combine(root,"reading-fixture-"+Guid.NewGuid().ToString("N")+".dwg");
+            string changedPath = Path.ChangeExtension(path, ".changed.dwg");
             using(var db=new Database(true,true))
             {
                 db.Insunits=UnitsValue.Millimeters;
@@ -67,6 +68,15 @@ public static class ReadingProbe
                     tr.Commit();
                 }
                 db.SaveAs(path,DwgVersion.Current);
+                using (var tr = db.TransactionManager.StartTransaction())
+                {
+                    var table = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+                    var space = (BlockTableRecord)tr.GetObject(table[BlockTableRecord.ModelSpace], OpenMode.ForRead);
+                    foreach (var id in space.Cast<ObjectId>().Take(2))
+                        ((Line)tr.GetObject(id, OpenMode.ForWrite)).TransformBy(Matrix3d.Displacement(new Vector3d(10, 20, 0)));
+                    tr.Commit();
+                }
+                db.SaveAs(changedPath, DwgVersion.Current);
             }
             fixture=DocumentCollectionExtension.Open(App.DocumentManager,path,false);
             App.DocumentManager.MdiActiveDocument=original;
@@ -85,6 +95,11 @@ public static class ReadingProbe
             var context=await Call(fixture,"cad_context",new{});
             Check(!Wire.Element(context.Data!).GetProperty("active").GetBoolean(),"Inactive document context succeeds without an editor view");
             Check(ReferenceEquals(App.DocumentManager.MdiActiveDocument,original),"Context keeps the previously active drawing active");
+            var diff = Result(await Call(fixture, "cad_drawing_diff", new { before_path = path, after_path = changedPath, grid = 0.000001 }));
+            Check(diff.GetProperty("counts").Number("modified", 0) == 2 && diff.Number("unchanged", 0) == 2,
+                "Saved DWG comparison finds both moved lines and both stable handles");
+            Check(!diff.GetProperty("complete").GetBoolean(), "Unsupported solid and dimensions make coverage partial");
+            Check(ReferenceEquals(App.DocumentManager.MdiActiveDocument, original), "Saved comparison preserves active document");
             var outline=Result(await Call(fixture,"cad_outline",new{}));
             Check(outline.GetProperty("model_entities").GetInt32()==8&&outline.GetProperty("sheets").EnumerateArray().Any(s=>s.Text("name")=="Reading sheet"),"Outline enumerates model and paper layout dictionary entries");
             var allTakeoff=Result(await Call(fixture,"cad_takeoff",new{scope="all",include="lengths"}));
@@ -114,6 +129,24 @@ public static class ReadingProbe
             var modelRegion=Result(await Call(fixture,"cad_search",new{options_json=JsonSerializer.Serialize(new{scope="viewport",viewport_handle=viewport.Text("handle"),details=true})}));
             Check(modelRegion.GetProperty("entities").EnumerateArray().Count(e=>e.Text("type")=="Line")==4,"Viewport search reads the four model rectangle edges");
             App.DocumentManager.MdiActiveDocument=fixture;int beforeDbmod=Convert.ToInt32(App.GetSystemVariable("DBMOD"));
+            var focus = await dispatcher.Enqueue(new(Guid.NewGuid().ToString("N"), "cad_focus", documents.SessionId,
+                documents.Register(fixture).Id, documents.Register(fixture).Revision, Wire.Element(new { handles_json = diff.Text("before_handles_json") }),
+                OwnerId: "reading-benchmark"), CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(45));
+            Check(focus.Error is null && Result(focus).GetProperty("handles").GetArrayLength() == 2,
+                "Both changed lines can be selected in the before drawing");
+            fixture.Editor.SetImpliedSelection(Array.Empty<ObjectId>());
+            var clipped = Result(await Call(fixture, "cad_search", new { options_json = JsonSerializer.Serialize(new
+            {
+                scope = "viewport", viewport_handle = viewport.Text("handle"), type = "Line",
+                bounds = new { min = new[] { 2000, 1990, -1 }, max = new[] { 3000, 2010, 1 } }
+            }) }));
+            Check(clipped.GetProperty("entities").GetArrayLength() == 1, "Explicit bounds isolate the bottom edge within the viewport");
+            var outside = await dispatcher.Enqueue(new(Guid.NewGuid().ToString("N"), "cad_search", documents.SessionId,
+                documents.Register(fixture).Id, Data: Wire.Element(new
+                {
+                    options_json = """{"scope":"view","bounds":{"min":[1e10,1e10,0],"max":[2e10,2e10,1]}}"""
+                }), OwnerId: "reading-benchmark"), CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(45));
+            Check(outside.Error?.Code == "BOUNDS_OUTSIDE_VIEW", "Current view search respects disjoint explicit bounds");
             double beforeWidth;using(var v=fixture.Editor.GetCurrentView())beforeWidth=v.Width;
             App.DocumentManager.MdiActiveDocument=original;
             foreach(var item in new[]{("Reading sheet","top"),("Model","top"),("Model","isometric"),("Model","front"),("Model","back"),("Model","left"),("Model","right")})

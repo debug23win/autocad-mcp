@@ -9,11 +9,12 @@ public static class LocalWorkPolicy
     public static bool IsOneDrive(string path, IEnumerable<string>? knownRoots = null)
     {
         if (string.IsNullOrWhiteSpace(path)) return false;
-        string full = Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        string full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
         bool Under(string candidate, string root)
         {
-            string normalized = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-            return candidate.Equals(normalized, StringComparison.OrdinalIgnoreCase) || candidate.StartsWith(normalized + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+            string normalized = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
+            string prefix = Path.EndsInDirectorySeparator(normalized) ? normalized : normalized + Path.DirectorySeparatorChar;
+            return candidate.Equals(normalized, StringComparison.OrdinalIgnoreCase) || candidate.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
         }
         string[] roots = (knownRoots ?? OneDriveRoots()).Where(r => !string.IsNullOrWhiteSpace(r)).ToArray();
         bool Synced(string candidate) => candidate.Split(['\\', '/'], StringSplitOptions.RemoveEmptyEntries)

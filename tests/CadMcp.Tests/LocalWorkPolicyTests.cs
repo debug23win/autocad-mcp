@@ -5,6 +5,15 @@ namespace CadMcp.Tests;
 public sealed class LocalWorkPolicyTests
 {
     [Fact]
+    public void A_sync_root_can_be_the_entire_volume()
+    {
+        using var folder = new TempFolder();
+        string root = Path.GetPathRoot(folder.Path)!;
+        Assert.True(LocalWorkPolicy.IsOneDrive(root, [root]));
+        Assert.True(LocalWorkPolicy.IsOneDrive(folder.File("drawing.dwg"), [root]));
+    }
+
+    [Fact]
     public void Consumer_business_and_custom_sync_roots_are_blocked_without_prefix_false_positives()
     {
         using var folder = new TempFolder(); string custom = folder.File("SyncedCompany");

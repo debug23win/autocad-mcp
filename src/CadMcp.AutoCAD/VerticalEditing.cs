@@ -61,7 +61,15 @@ internal static class VerticalEditing
             id=Id(db,op,"handle");var obj=tr.GetObject(id,OpenMode.ForWrite);
             // Only an object that reads as not referenced is edited: a failing check never lets a data shortcut through.
             if(obj.GetType().Assembly!=assembly||GetOptional(obj,"IsReferenceObject") is not false)throw new CadFault("INVALID_CIVIL_TARGET","Editable native Civil object required; data shortcut references cannot be edited");
-            if(kind=="civil_alignment_add_line")Invoke(Get(obj,"Entities"),"AddFixedLine",P(op.GetProperty("start")),P(op.GetProperty("end")));
+            if(kind=="civil_corridor_rebuild")
+            {
+                if(obj.GetType()!=Type("Corridor"))throw new CadFault("CORRIDOR_REQUIRED","Select an editable corridor");
+                bool before=(bool)Get(obj,"IsOutOfDate");
+                Invoke(obj,"Rebuild");
+                if(GetOptional(obj,"IsOutOfDate") is not false)throw new CadFault("REBUILD_UNVERIFIED","Corridor still out of date");
+                detail=new {previously_outdated=before,is_out_of_date=false,check="native flag after rebuild"};
+            }
+            else if(kind=="civil_alignment_add_line")Invoke(Get(obj,"Entities"),"AddFixedLine",P(op.GetProperty("start")),P(op.GetProperty("end")));
             else if(kind=="civil_profile_add_tangent")Invoke(Get(obj,"Entities"),"AddFixedTangent",XY(op.GetProperty("start")),XY(op.GetProperty("end")));
             else if(kind=="civil_network_add_pipe")
             {
@@ -77,7 +85,7 @@ internal static class VerticalEditing
                 {if(!allowed.Contains(p.Name))throw new CadFault("CIVIL_PROPERTY_NOT_ALLOWED",p.Name);object value=p.Name.EndsWith("Id",StringComparison.Ordinal)?NativeTables.Resolve(db,p.Value.GetString()!):p.Name.EndsWith("Point",StringComparison.Ordinal)?P(p.Value):p.Value.ValueKind==JsonValueKind.Number?p.Value.GetDouble():p.Value.GetString()!;Set(obj,p.Name,value);}
             }
         }
-        var result=tr.GetObject(id,OpenMode.ForRead);return new{handle=id.Handle.ToString(),class_name=result.GetType().FullName,name=GetOptional(result,"Name"),api_version=assembly.GetName().Version?.ToString(),detail,verification=detail is null?"native_API_returned_object_id; inspect cad_vertical_get":"geometry compared with the plan before commit",live_product_validation="required"};
+        var result=tr.GetObject(id,OpenMode.ForRead);return new{handle=id.Handle.ToString(),class_name=result.GetType().FullName,name=GetOptional(result,"Name"),api_version=assembly.GetName().Version?.ToString(),detail,verification=kind=="civil_corridor_rebuild"?"IsOutOfDate readback; inspect regions and quantities separately":detail is null?"native_API_returned_object_id; inspect cad_vertical_get":"geometry compared with the plan before commit",live_product_validation="required"};
     }
 
     /// <summary>

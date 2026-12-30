@@ -13,6 +13,7 @@ internal static class Verticals
     private static readonly string[] ScalarNames = ["Name", "Description", "StyleName", "SurfaceName", "AlignmentName",
         "ProfileName", "StartStation", "EndStation", "StartingStation", "EndingStation", "Length", "Area",
         "MinimumElevation", "MaximumElevation", "Elevation", "NumberOfPoints", "NumberOfTriangles",
+        "Station", "LeftSwathWidth", "RightSwathWidth", "IsOutOfDate", "LeftOffset", "RightOffset", "SourceName",
         "RimElevation", "SumpElevation", "InnerDiameterOrWidth", "InnerHeight", "IsReferenceObject"];
 
     public static (ObjectId Id, object Detail) EditTin(Database db, Transaction tr, System.Text.Json.JsonElement operation)
@@ -72,6 +73,7 @@ internal static class Verticals
             civil3d = civil is null ? new { available = false, reason = "Civil 3D managed API is not loaded in this product" } as object
                 : new { available = true, surfaces = CivilCollection(civil, "GetSurfaceIds", tr),
                     alignments = CivilCollection(civil, "GetAlignmentIds", tr),
+                    corridors = CivilCollection(civil, "CorridorCollection", tr),
                     profiles = CivilProfiles(civil, tr),
                     pipe_networks = CivilCollection(civil, "GetPipeNetworkIds", tr),
                     sites = CivilCollection(civil, "GetSiteIds", tr),
@@ -138,6 +140,46 @@ internal static class Verticals
         catch (System.Exception e) when (e is CadFault or Autodesk.AutoCAD.Runtime.Exception or TargetInvocationException) { return new { error = e.Message }; }
     }
 
+    public static object Stations(Database db,Transaction tr,string handle,string json,CancellationToken ct)
+    {
+        var grid=StationGrid.Parse(json);
+        DBObject Open(string h)=>tr.GetObject(NativeTables.Resolve(db,h),OpenMode.ForRead);
+        var alignment=Open(handle);
+        if(alignment.GetType().FullName!="Autodesk.Civil.DatabaseServices.Alignment")throw new CadFault("ALIGNMENT_REQUIRED","Select a Civil alignment");
+        var profile=grid.Profile is {} p?Open(p):null;
+        if(profile!=null && (profile.GetType().FullName!="Autodesk.Civil.DatabaseServices.Profile" ||
+            VendorReflection.Get(profile,"AlignmentId") is not ObjectId parent || parent!=alignment.ObjectId))
+            throw new CadFault("PROFILE_MISMATCH","Use a profile of this alignment");
+        var terrain=grid.Surface is {} h?Open(h):null;
+        var surfaceMethod=terrain?.GetType().GetMethod("FindElevationAtXY",[typeof(double),typeof(double)]);
+        if(terrain!=null && surfaceMethod==null)throw new CadFault("SURFACE_REQUIRED","Select a Civil surface");
+        var byRef=typeof(double).MakeByRefType();
+        var locate=alignment.GetType().GetMethod("PointLocation",[typeof(double),typeof(double),byRef,byRef])
+            ?? throw new CadFault("CIVIL_API_UNAVAILABLE","Missing station/offset API");
+        var rows=new List<object>();int failures=0;
+        double Finite(object? v)=>v is double n && double.IsFinite(n)?n:throw new CadFault("INVALID_COORDINATE","No finite result");
+        foreach(var station in grid.Stations)
+        foreach(var offset in grid.Offsets)
+        {
+            ct.ThrowIfCancellationRequested();
+            double? x=null,y=null,ground=null,grade=null;
+            string? error=null;
+            try
+            {
+                object[] args=[station,offset,0d,0d];
+                locate.Invoke(alignment,args);
+                x=Finite(args[2]);y=Finite(args[3]);
+                if(profile!=null)grade=Finite(VerticalEditing.Invoke(profile,"ElevationAt",station));
+                if(surfaceMethod!=null)ground=Finite(surfaceMethod.Invoke(terrain,[x.Value,y.Value]));
+            }
+            catch(System.Exception e) when(e is TargetInvocationException or CadFault or Autodesk.AutoCAD.Runtime.Exception)
+            {error=(e.InnerException??e).Message;failures++;}
+            rows.Add(new {station,offset,x,y,ground,centerline_profile=grade,profile_minus_ground=grade-ground,error});
+        }
+        return new {handle,rows,complete=failures==0,failures,units=db.Insunits.ToString(),
+            scope="Profile is on the centerline. Differences are not corridor elevations or earthwork volumes."};
+    }
+
     public static object Inspect(Database db, Transaction tr, string handle, double[][]? samplePoints)
     {
         if (!long.TryParse(handle, System.Globalization.NumberStyles.HexNumber, null, out var value) || value <= 0)
@@ -170,6 +212,9 @@ internal static class Verticals
             ? VendorReflection.Statistics(obj, ["GetGeneralProperties", "GetTinProperties", "GetTerrainProperties"]) : null;
         return new { handle, class_name = type.FullName, civil3d = civil,
             properties = Properties(obj), statistics = statistics is { Count: > 0 } ? statistics : null, children = civil ? Children(obj, tr) : null,
+            baselines = civil && type.Name == "Corridor" ? CivilSections.Baselines(obj) : null,
+            section_geometry = civil && VendorReflection.Readable(type, "SectionPoints") is not null ? SectionGeometry(obj) : null,
+            earthwork = civil && type.Name == "SampleLineGroup" ? CivilSections.Earthwork(obj) : null,
             map_object_data = objectData, surface_elevations = elevations,
             limitations = new[] { "vendor_geometry_requires_product_API", "object_data_record_limit_100_per_entity" } };
     }
@@ -195,11 +240,33 @@ internal static class Verticals
         catch (System.Exception) { return null; }
     }
 
+    private static object SectionGeometry(object obj)
+    {
+        try
+        {
+            if (VendorReflection.TryGet(obj, "SectionPoints") is not IEnumerable points)
+                return new { available = false, reason = "Section geometry unavailable" };
+            var rows = new List<object>();
+            foreach (object point in points)
+            {
+                if (rows.Count == 2000) return new { available = true, points = rows, truncated = true };
+                if (VendorReflection.TryGet(point, "Location") is not Point3d location ||
+                    VendorReflection.TryGet(point, "SegmentTo") is not int segment)
+                    return new { available = false, reason = "Incomplete section point" };
+                rows.Add(new { index = rows.Count, location = location.ToArray(), segment_to = segment });
+            }
+            return new { available = true, points = rows, truncated = false };
+        }
+        catch (System.Exception e) { return new { available = false, reason = VendorReflection.Describe(e) }; }
+    }
+
     private static object CivilCollection(object civil, string methodName, Transaction tr)
     {
         try
         {
-            if (civil.GetType().GetMethod(methodName, Type.EmptyTypes)?.Invoke(civil, null) is not IEnumerable ids)
+            var collection = methodName == "CorridorCollection" ? VendorReflection.TryGet(civil, methodName)
+                : civil.GetType().GetMethod(methodName, Type.EmptyTypes)?.Invoke(civil, null);
+            if (collection is not IEnumerable ids)
                 return new { available = false, reason = methodName + " unavailable" } as object;
             var result = new List<object>(); int count = 0;
             foreach (var candidate in ids)
@@ -254,6 +321,8 @@ internal static class Verticals
         string[] methods = obj.GetType().Name switch
         {
             "Alignment" => ["GetProfileIds", "GetSampleLineGroupIds"],
+            "SampleLineGroup" => ["GetSampleLineIds"],
+            "SampleLine" => ["GetSectionIds", "GetSectionViewIds"],
             "Network" => ["GetPipeIds", "GetStructureIds"],
             _ => []
         };

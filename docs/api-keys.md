@@ -19,7 +19,7 @@ Qwen Code and Kimi Code keep their existing official subscription login flow.
    it does not guarantee that the key has inference permissions or remaining
    credit.
 
-Codex is bundled with the installer. Claude Code must be installed separately;
+Codex and Claude Code use existing local CLI installations.
 explicit API key mode requires **Claude Code 2.1.300 or newer**. CAD MCP checks
 `--version` without passing credentials before starting that mode. This is the
 supported baseline for host-managed routing, not a claim about the first version
@@ -56,7 +56,7 @@ custom catalog endpoints or static catalog files are rejected in explicit API
 key mode. Only after that check does CAD MCP send `account/login/start` over the
 private process input stream. The key is not written to `auth.json`, a platform
 credential store, or `.codex/config.toml`. Existing CLI login policy restrictions
-remain in force. The bundled CLI is 0.169.1.
+remain in force. The CLI version depends on your installation.
 
 **Claude Code:** the key is passed in the child process environment as
 `ANTHROPIC_API_KEY`. Host-managed provider routing selects the official Anthropic

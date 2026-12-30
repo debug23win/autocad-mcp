@@ -113,6 +113,20 @@ internal static class Reader
             case BlockReference block:
                 var definition = (BlockTableRecord)tr.GetObject(block.BlockTableRecord, OpenMode.ForRead);
                 item["name"] = definition.Name; item["is_xref"] = definition.IsFromExternalReference;
+                if(definition.Name.StartsWith("CADMCP_SPDS_FORM3_",StringComparison.Ordinal))
+                {
+                    var lines=new List<double[]>();
+                    foreach(ObjectId component in definition)
+                    {
+                        ct.ThrowIfCancellationRequested();
+                        if(tr.GetObject(component,OpenMode.ForRead) is not Line edge)continue;
+                        var a=edge.StartPoint.TransformBy(block.BlockTransform);
+                        var b=edge.EndPoint.TransformBy(block.BlockTransform);
+                        lines.Add([a.X,a.Y,b.X,b.Y]);
+                        if(lines.Count>500)break;
+                    }
+                    item["form_lines"]=lines;
+                }
                 item["transform"] = block.BlockTransform.ToArray(); item["position"] = P(block.Position);
                 item["rotation"] = block.Rotation; item["scale"] = new[] { block.ScaleFactors.X, block.ScaleFactors.Y, block.ScaleFactors.Z };
                 item["dynamic"] = block.IsDynamicBlock;

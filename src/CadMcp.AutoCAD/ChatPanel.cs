@@ -125,15 +125,12 @@ internal sealed class ChatPanel : UserControl
         var assemblyDir = Path.GetDirectoryName(typeof(ChatPanel).Assembly.Location)!;
         var installedHost = Path.GetFullPath(Path.Combine(assemblyDir, "..", "Host", "CadMcp.Host.exe"));
         if (File.Exists(installedHost)) host.Text = installedHost;
-        var codexPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "OpenAI", "Codex", "bin", "codex.exe");
         var bundledCodex = Path.GetFullPath(Path.Combine(assemblyDir, "..", "Tools", "Codex", "bin", "codex.exe"));
         var claudePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "bin", "claude.exe");
-        if (File.Exists(codexPath)) codexExecutable = codexPath;
-        if (File.Exists(bundledCodex)) codexExecutable = bundledCodex;
         if (File.Exists(claudePath)) claudeExecutable = claudePath;
         qwenExecutable = SubscriptionCliSetup.FindExecutable("qwen"); kimiExecutable = SubscriptionCliSetup.FindExecutable("kimi");
         executable.Text = codexExecutable;
-        try { if (store.Load() is { } state) Restore(File.Exists(bundledCodex) ? ChatStateStore.UseBundledCodex(state, bundledCodex, codexPath) : state, imported: false); }
+        try { if (store.Load() is { } state) Restore(ChatStateStore.UseInstalledCodex(state, "codex.exe", bundledCodex), imported: false); }
         catch (System.Exception e) { activity.Text = UiText.T("История не восстановлена: ") + e.Message; }
         bool hadProjectHistory = restored is not null;
         if (this.preferences.Load() is { } choices)

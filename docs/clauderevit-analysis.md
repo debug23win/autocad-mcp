@@ -1,5 +1,7 @@
 # ClaudeRevit analysis for CAD MCP 0.2.0
 
+See also the [follow-up review of ClaudeRevit 6467c53 (Russian)](clauderevit-ideas.ru.md).
+
 Reviewed [debug23win/ClaudeRevit](https://github.com/debug23win/ClaudeRevit/tree/25a25ba925dbff48e33e0700233a7fbe53c7863e), commit `25a25ba925dbff48e33e0700233a7fbe53c7863e`, MIT. License retained as `licenses/ClaudeRevit-MIT.txt`. This is source analysis; Revit features were not run here.
 
 | Mechanism | CAD MCP application |

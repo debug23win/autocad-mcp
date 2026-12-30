@@ -28,7 +28,7 @@ public static class ProviderProcess
     public static ProcessStartInfo StartInfo(ProviderOptions options, IEnumerable<string> arguments)
     {
         LocalWorkPolicy.RequireLocal(options.WorkingDirectory);
-        var info = new ProcessStartInfo(options.Executable)
+        var info = new ProcessStartInfo(InstalledCodex.Resolve(options.Executable))
         {
             WorkingDirectory = options.WorkingDirectory, UseShellExecute = false, CreateNoWindow = true,
             RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,

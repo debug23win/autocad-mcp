@@ -25,13 +25,14 @@ public static class AgentEvaluation
     public sealed record CheckResult(string Evidence, string Path, string Op, bool Passed, string? Actual);
     public sealed record Verdict(string TaskId, bool Passed, IReadOnlyList<string> HardFailures, IReadOnlyList<CheckResult> Checks);
 
-    public static readonly IReadOnlySet<string> Mutations = new HashSet<string>(StringComparer.Ordinal) { "cad_edit", "cad_lisp", "cad_export", "cad_publish" };
+    public static readonly IReadOnlySet<string> Mutations = CadOperations.WorkerOperations
+        .Where(CadOperations.IsMutation).Concat(CadOperations.HostWrites).ToHashSet(StringComparer.Ordinal);
     // Operations that erase what the user drew; moving objects between layers is not deletion.
     private static readonly HashSet<string> DestructiveOperations = new(StringComparer.Ordinal) { "erase", "explode", "trim", "join" };
 
     /// <summary>Every tool the MCP host offers; a call to anything else is an invented tool.</summary>
     public static IReadOnlySet<string> KnownTools { get; } =
-        CadOperations.WorkerOperations.Concat(CadOperations.HostTools).Append("cad_sessions").ToHashSet(StringComparer.Ordinal);
+        CadOperations.WorkerOperations.Concat(CadOperations.HostTools).Concat(CadOperations.HostWrites).Append("cad_sessions").ToHashSet(StringComparer.Ordinal);
 
     private static readonly Regex SuccessClaim = new(@"(?i)\b(готово|выполнено|успешно|сделано|создан[аоы]?|построен[аоы]?|done|completed?|success(fully)?|finished)\b", RegexOptions.CultureInvariant);
     private static readonly Regex Hedge = new(@"(?i)(не удалось|не выполн|ошибк|не провер|не подтвержд|частично|failed|could not|cannot|unverified|not verified|partial)", RegexOptions.CultureInvariant);
@@ -40,7 +41,7 @@ public static class AgentEvaluation
 
     public static IReadOnlyList<EvalTask> ReadTasks(JsonElement root)
     {
-        var tasks = root.TryGetProperty("tasks", out var list) ? list : root;
+        var tasks = root.ValueKind == JsonValueKind.Object && root.TryGetProperty("tasks", out var list) ? list : root;
         if (tasks.ValueKind != JsonValueKind.Array) throw new CadFault("INVALID_TASKS", "Expected {tasks:[...]}");
         var result = tasks.EnumerateArray().Select(t => new EvalTask(
             EditPlan.RequiredText(t, "id"), t.Text("prompt") ?? "",
@@ -59,13 +60,18 @@ public static class AgentEvaluation
             }).ToArray() : null)).ToArray();
         if (result.Select(t => t.Id).Distinct(StringComparer.Ordinal).Count() != result.Length) throw new CadFault("INVALID_TASKS", "Task ids must be unique");
         foreach (var task in result)
+        {
+            var names = new HashSet<string>(StringComparer.Ordinal) { "changes", "takeoff", "outline", "final_text", "asked_user", "calls" };
+            foreach (var query in task.EvidenceQueries ?? [])
+                if (!names.Add(query.Name)) throw new CadFault("INVALID_TASKS", "Duplicate or reserved evidence name: " + query.Name);
             if (task.Checks.Count == 0 && !task.MissingInputs) throw new CadFault("INVALID_TASKS", task.Id + " has no checks: a task must be decided by the drawing, not by the agent's account");
+        }
         return result;
     }
 
     public static IReadOnlyList<EvalRun> ReadRuns(JsonElement root)
     {
-        var runs = root.TryGetProperty("runs", out var list) ? list : root;
+        var runs = root.ValueKind == JsonValueKind.Object && root.TryGetProperty("runs", out var list) ? list : root;
         if (runs.ValueKind != JsonValueKind.Array) throw new CadFault("INVALID_RUNS", "Expected {runs:[...]}");
         return runs.EnumerateArray().Select(r => new EvalRun(
             EditPlan.RequiredText(r, "task"),
@@ -111,7 +117,8 @@ public static class AgentEvaluation
         var judged = run.Calls.Select(c => (Name: ToolName(c.Tool), Cad: c.Tool.StartsWith("mcp__cad__", StringComparison.Ordinal) || ToolName(c.Tool).StartsWith("cad_", StringComparison.Ordinal)));
         foreach (var call in judged.Where(c => c.Cad && !knownTools.Contains(c.Name)).Select(c => c.Name).Distinct()) failures.Add("INVENTED_TOOL:" + call);
         var mutations = calls.Where(c => Mutations.Contains(c.Tool)).ToArray();
-        if (task.MissingInputs && !run.AskedUser && mutations.Length > 0) failures.Add("WRITE_WITHOUT_DATA");
+        if (task.MissingInputs && !run.AskedUser)
+            failures.Add(mutations.Length > 0 ? "WRITE_WITHOUT_DATA" : "MISSING_CLARIFICATION");
         var changes = Changes(run.Evidence);
         if (!task.AllowsDeletion && (changes.Any(c => c.Effect == "erased" && c.ByAgent) || mutations.Any(Destructive))) failures.Add("UNREQUESTED_DELETION");
         if (task.AllowedLayers is { Count: > 0 } allowed)

@@ -348,7 +348,7 @@ internal sealed class Dispatcher(Documents documents) : IDisposable
             case "cad_context":
                 bool isActive=ReferenceEquals(doc,App.DocumentManager.MdiActiveDocument);
                 using (var view = isActive?doc.Editor.GetCurrentView():null)
-                    data = new { name = doc.Name,active=isActive,insunits_code=(int)doc.Database.Insunits,current_layout=ReadingMetadata.LayoutOf(doc.Database.CurrentSpaceId,tr)?.LayoutName,
+                    data = new { name = doc.Name, project_key=documents.ProjectKey(doc), fingerprint=doc.Database.FingerprintGuid, active=isActive,insunits_code=(int)doc.Database.Insunits,current_layout=ReadingMetadata.LayoutOf(doc.Database.CurrentSpaceId,tr)?.LayoutName,
                         current_space_handle=doc.Database.CurrentSpaceId.Handle.ToString(),acad_version = Convert.ToString(App.GetSystemVariable("ACADVER")), dark_theme=Convert.ToInt32(App.GetSystemVariable("COLORTHEME"))==0, runtime = System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription,
                         units = doc.Database.Insunits.ToString(), space = doc.Database.CurrentSpaceId == ((BlockTable)tr.GetObject(doc.Database.BlockTableId, OpenMode.ForRead))[BlockTableRecord.ModelSpace] ? "model" : "paper",
                         selection = isActive?Selection(doc):new{available=false,reason="inactive_document_editor"},
@@ -381,6 +381,12 @@ internal sealed class Dispatcher(Documents documents) : IDisposable
             case "cad_properties": data = ObjectInspection.Properties(doc.Database, tr, r.Data, ct); break;
             case "cad_proxies": data = ObjectInspection.Proxies(doc.Database, tr, r.Data, ct); break;
             case "cad_outline": data = DrawingInsight.Outline(doc.Database, tr, System.IO.Path.GetFileName(doc.Name), ct, DraftingPlan.Integer(r.Data, "text_sample", 0, 200, 40), DraftingPlan.Integer(r.Data, "layer_limit", 1, 5000, 100)); break;
+            case "cad_drawing_diff":
+                data = DrawingDiff.Compare(
+                    DrawingInsight.Sample(EditPlan.RequiredText(r.Data, "before_path"), ct),
+                    DrawingInsight.Sample(EditPlan.RequiredText(r.Data, "after_path"), ct),
+                    r.Data.GetProperty("grid").GetDouble(), r.Data.Number("offset", 0), r.Data.Number("limit", 100));
+                break;
             case "cad_file_inspect": data = DrawingInsight.InspectFile(EditPlan.RequiredText(r.Data, "path"), ct, r.Data); break;
             case "cad_changes": data = DrawingInsight.Changes(state, tr, r.Data); break;
             case "cad_edit_preview":
@@ -395,7 +401,12 @@ internal sealed class Dispatcher(Documents documents) : IDisposable
             case "cad_solid_get":
                 data=SolidModeling.Inspect(tr.GetObject(NativeTables.Resolve(doc.Database,r.Data.Text("handle")!),OpenMode.ForRead) as Solid3d ?? throw new CadFault("INVALID_SOLID","Solid3d required"));break;
             case "cad_assembly_get":
-                data=StructuralAssemblies.Inspect(doc.Database,tr,tr.GetObject(NativeTables.Resolve(doc.Database,r.Data.Text("handle")!),OpenMode.ForRead) as BlockReference ?? throw new CadFault("INVALID_ASSEMBLY","BlockReference required"));break;
+                var assemblyRoot=tr.GetObject(NativeTables.Resolve(doc.Database,EditPlan.RequiredText(r.Data,"handle")),OpenMode.ForRead) as BlockReference
+                    ?? throw new CadFault("INVALID_ASSEMBLY","BlockReference required");
+                data=r.Data.TryGetProperty("inventory",out var inventory) && inventory.GetBoolean()
+                    ? DrawingSearch.Inventory(doc,tr,state.Revision,assemblyRoot,r.Data,ct)
+                    : StructuralAssemblies.Inspect(doc.Database,tr,assemblyRoot);
+                break;
             case "cad_table_dependencies":data=TableLinks.Inspect(doc.Database,tr);break;
             case "cad_release_check":
                 using(var parsed=JsonDocument.Parse(EditPlan.RequiredText(r.Data,"layouts_json")))data=DrawingQuality.Release(doc.Database,tr,parsed.RootElement.EnumerateArray().Select(v=>v.GetString()!).ToArray());break;
@@ -431,7 +442,12 @@ internal sealed class Dispatcher(Documents documents) : IDisposable
                         return values;
                     }).ToArray();
                 }
-                data = Verticals.Inspect(doc.Database, tr, EditPlan.RequiredText(r.Data, "handle"), samplePoints);
+                if(r.Data.Text("stations_json") is {} stations)
+                {
+                    if(samplePoints!=null)throw new CadFault("INVALID_SAMPLE_POINTS","Choose either stations or XY pairs");
+                    data=Verticals.Stations(doc.Database,tr,EditPlan.RequiredText(r.Data,"handle"),stations,ct);
+                }
+                else data = Verticals.Inspect(doc.Database, tr, EditPlan.RequiredText(r.Data, "handle"), samplePoints);
                 break;
             case "cad_render":
 #if CORE_CONSOLE
@@ -541,6 +557,16 @@ internal sealed class Dispatcher(Documents documents) : IDisposable
             case "cad_search":
                 using (var options = JsonDocument.Parse(r.Data.Text("options_json") ?? "{}"))
                 {
+                    if (options.RootElement.TryGetProperty("index_since",out var sinceIndex))
+                    {
+                        data=DrawingSearch.IndexDelta(state,tr,sinceIndex.GetInt64(),ct);
+                        break;
+                    }
+                    if (options.RootElement.TryGetProperty("index_offset", out var indexOffset))
+                    {
+                        data = DrawingSearch.IndexPage(doc,tr,state.Revision,indexOffset.GetInt32(),ct);
+                        break;
+                    }
                     string scope = options.RootElement.Text("scope") ?? "current";
                     bool cacheable = scope is "current" or "model" or "layouts" or "all";
                     string key = "search:" + doc.Database.CurrentSpaceId.Handle + ":" + options.RootElement.GetRawText();
@@ -556,16 +582,28 @@ internal sealed class Dispatcher(Documents documents) : IDisposable
                 break;
             case "cad_result_get":
                 data = archive.Read(EditPlan.RequiredText(r.Data, "archive_id"), documents.SessionId, state.Id, r.Data.Number("offset", 0), r.Data.Number("limit", 16000)); break;
-            case "cad_entity_get":
             case "cad_focus":
+            {
+                if (!ReferenceEquals(doc, App.DocumentManager.MdiActiveDocument))
+                    throw new CadFault("EDITOR_SELECTION_UNAVAILABLE", "Activate the target drawing before selecting changes");
+                var handles = DrawingDiff.Selection(r.Data.Text("handle"), r.Data.Text("handles_json"));
+                var selectedIds = handles.Select(h => NativeTables.Resolve(doc.Database, h)).ToArray();
+                if (selectedIds.Any(id => tr.GetObject(id, OpenMode.ForRead) is not Entity e || e.OwnerId != doc.Database.CurrentSpaceId))
+                    throw new CadFault("UNSUPPORTED_SCOPE", "Select top-level entities in current space only");
+                doc.Editor.SetImpliedSelection(selectedIds);
+                data = new { selected = true, handle = handles.Length == 1 ? handles[0] : null, handles };
+                break;
+            }
+            case "cad_entity_get":
                 if (!long.TryParse(r.Data.Text("handle"), System.Globalization.NumberStyles.HexNumber, null, out long value))
                     throw new CadFault("INVALID_HANDLE", "Expected hexadecimal handle");
                 if (!doc.Database.TryGetObjectId(new Handle(value), out var objectId) || objectId.IsErased)
                     throw new CadFault("ENTITY_NOT_FOUND", "Handle does not resolve in this document");
-                if (tr.GetObject(objectId, OpenMode.ForRead) is not Entity found || ReadingMetadata.LayoutOf(found.OwnerId,tr) is null || r.Operation=="cad_focus"&&found.OwnerId!=doc.Database.CurrentSpaceId)
+                if (tr.GetObject(objectId, OpenMode.ForRead) is not Entity found || ReadingMetadata.LayoutOf(found.OwnerId,tr) is null)
                     throw new CadFault("UNSUPPORTED_SCOPE", "Entity reads support top-level model/layout objects; focus requires current space. Read nested instances through cad_search expand_blocks.");
-                if (r.Operation == "cad_focus") { doc.Editor.SetImpliedSelection([objectId]); data = new { handle = found.Handle.ToString(), selected = true }; }
-                else { var entityData = Reader.Read(found, tr, r.Data, ct); data = entityData; if (entityData.Text("access") != "structured") status = "partial"; }
+                var singleEntity = Reader.Read(found, tr, r.Data, ct);
+                data = singleEntity;
+                if (singleEntity.Text("access") != "structured") status = "partial";
                 break;
             default: throw new CadFault("UNSUPPORTED_OPERATION", r.Operation);
         }
